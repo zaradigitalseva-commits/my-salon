@@ -453,20 +453,23 @@ function salonCard(x,distance=null){const d=x.data(),imageUrl=safeImageUrl(d.ima
 async function loadSalons(){try{
  const snap=await db.collection("publicSalons").where("status","in",["LIVE","ACTIVE","APPROVED"]).get();
  const q=$("search").value.trim().toLowerCase();
- const docs=snap.docs.filter(x=>isLive(x.data())&&(!q||["name","area","city","state"].some(k=>String(x.data()[k]||"").toLowerCase().includes(q))));
+ const matches=x=>!q||["name","area","city","state"].some(k=>String(x.data()[k]||"").toLowerCase().includes(q));
+ const docs=snap.docs.filter(x=>isLive(x.data())&&matches(x));
  docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));
  $("salonList").innerHTML=docs.map(x=>salonCard(x)).join("")||'<p class="muted">अभी कोई LIVE salon उपलब्ध नहीं है।</p>';
  $("nearbySalonList").innerHTML="";
- if(userCoords){
-  $("nearbyStatus").textContent="आपकी लोकेशन से सबसे नज़दीकी LIVE सैलून पहले दिखाए गए हैं।";
-  plotSalonsOnMap(docs).catch(err=>console.warn("Salon map update failed",err));
-  const nearby=(window.salonLocated||[]).filter(item=>!q||["name","area","city","state"].some(k=>String(item.doc.data()[k]||"").toLowerCase().includes(q)));
-  $("nearbySalonList").innerHTML=nearby.map(item=>salonCard(item.doc,item.distance)).join("")||'<p class="muted">आपकी लोकेशन के आधार पर कोई नज़दीकी सैलून नहीं मिला।</p>';
- }else{
-  $("nearbyStatus").textContent="आसपास के सैलून दूरी के अनुसार दिखाने के लिए “मेरी लोकेशन दिखाएँ” दबाएँ।";
-  if(docs.length)plotSalonsOnMap(docs).catch(err=>console.warn("Salon map update failed",err));else{if(initSalonMap())salonMarkers.clearLayers();mapStatus("अभी कोई LIVE salon उपलब्ध नहीं है।")}
+ if(!userCoords){
+  $("nearbyStatus").textContent="Nearby सैलून दूरी के अनुसार देखने के लिए “मेरी लोकेशन दिखाएँ” बटन दबाएँ। नीचे सभी LIVE salons उपलब्ध हैं।";
+  if(docs.length)plotSalonsOnMap(docs).catch(err=>console.warn("Salon map update failed",err));
+  else{if(initSalonMap())salonMarkers.clearLayers();mapStatus("अभी कोई LIVE salon उपलब्ध नहीं है।")}
+  return;
  }
-}catch(e){console.error(e);$("salonList").textContent="Salon list लोड नहीं हुई। Firestore Rules जाँचें।";$("nearbySalonList").textContent="आसपास की सूची लोड नहीं हुई।"}}
+ $("nearbyStatus").textContent="आपकी लोकेशन के अनुसार आसपास के LIVE salons खोजे जा रहे हैं…";
+ const located=await plotSalonsOnMap(docs);
+ const nearby=(located||[]).filter(item=>matches(item.doc));
+ $("nearbySalonList").innerHTML=nearby.map(item=>salonCard(item.doc,item.distance)).join("")||'<p class="muted">आपकी लोकेशन के आधार पर कोई नज़दीकी LIVE salon नहीं मिला। नीचे सभी LIVE salons देखें।</p>';
+ $("nearbyStatus").textContent="आपसे दूरी के अनुसार नज़दीकी LIVE salons पहले दिखाए गए हैं।";
+}catch(e){console.error(e);$("salonList").textContent="Salon list लोड नहीं हुई। Firestore Rules या इंटरनेट कनेक्शन जाँचें।";$("nearbySalonList").textContent="Nearby सूची लोड नहीं हुई।";$("nearbyStatus").textContent="सूची लोड करने में समस्या हुई। कृपया Search दोबारा दबाएँ।"}}
 
 
 window.openSalon=async id=>{
@@ -526,7 +529,7 @@ window.bookService=async serviceId=>{
   alert("Appointment request भेज दी गई। Salon confirmation का इंतज़ार करें।");
  }catch(err){alert("Booking नहीं हुई: "+err.message)}
 };
-$("searchBtn").onclick=loadSalons;
+$("searchBtn").onclick=loadSalons;$("search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loadSalons()}});
 $("registerForm").onsubmit=async e=>{e.preventDefault();if(!user)return note("registerStatus","पहले Google Login करें।",true);const f=new FormData(e.target),d=Object.fromEntries(f.entries());d.imageUrl="";const message="MY SALON - New registration\\nSalon: "+d.name+"\\nOwner: "+d.ownerName+"\\nMobile: "+d.phone+"\\nArea: "+d.area+"\\nCity: "+d.city+"\\nState: "+d.state+"\\nAddress: "+(d.address||"Not provided");const waUrl="https://wa.me/919112170192?text="+encodeURIComponent(message);const waWindow=window.open("about:blank","_blank");try{const existing=await db.collection("salons").where("ownerUid","==",user.uid).limit(1).get();if(!existing.empty)throw Error("इस Google अकाउंट से salon registration पहले से मौजूद है।");const ref=await db.collection("salons").add({...d,ownerUid:user.uid,status:"WAITING_APPROVAL",paymentStatus:"AWAITING_ADMIN_PAYMENT",planFee:599,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});mySalon={id:ref.id,...d,ownerUid:user.uid,status:"WAITING_APPROVAL",paymentStatus:"AWAITING_ADMIN_PAYMENT"};role="pending-owner";if(ownerSalonWatch)ownerSalonWatch();ownerSalonWatch=db.collection("salons").doc(ref.id).onSnapshot(doc=>{if(!doc.exists)return;mySalon={id:doc.id,...doc.data()};const next=String(mySalon.status||"").toUpperCase(),nextRole=["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW","REJECTED"].includes(next)?"pending-owner":"owner";if(nextRole!==role){role=nextRole;$("dashBtn").textContent=role==="owner"?"🏪 Owner":"⏳ Waiting for Approval";if(!$("dashboard").classList.contains("hidden"))showDashboard()}},err=>console.warn("Salon approval live update failed",err));$("dashBtn").textContent="⏳ Waiting for Approval";$("dashBtn").classList.remove("hidden");note("registerStatus","Registration Firebase में सेव हो गया। Status: Waiting for Approval.");if(waWindow){waWindow.location.href=waUrl}else{const link=document.createElement("a");link.href=waUrl;link.target="_blank";link.rel="noopener";link.textContent="WhatsApp पर Admin को registration भेजें";$("registerStatus").appendChild(document.createElement("br"));$("registerStatus").appendChild(link)}e.target.reset();await showDashboard()}catch(err){if(waWindow)waWindow.close();note("registerStatus",err.message||"Registration सेव नहीं हुआ।",true)}};const loginAction=async()=>{if(!auth)return alert("Firebase login unavailable");if(user){await auth.signOut();return}try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await auth.signInWithPopup(p)}catch(e){alert(e.message)}};$("login").onclick=loginAction;
 $("closeDash").onclick=()=>{if(routePath==="/admin"){location.href="/";return}$("dashboard").classList.add("hidden")};
 $("dashBtn").onclick=()=>{if(role==="admin"){location.href="/admin";return}showDashboard()};
@@ -712,7 +715,7 @@ const menuToggle=document.getElementById("menuToggle"),mainNav=document.getEleme
 loadSalons();
 let publicSalonLiveUnsubscribe=null;if(db&&location.pathname.replace(/\/+$/,"")==="/salons"){publicSalonLiveUnsubscribe=db.collection("publicSalons").where("status","in",["LIVE","ACTIVE","APPROVED"]).onSnapshot(()=>{loadSalons().catch(err=>console.warn("Live salon list refresh failed",err))},err=>console.warn("Live salon listener failed",err));}
 const locateSalonButton=document.getElementById("locateSalons");if(locateSalonButton)locateSalonButton.addEventListener("click",requestSalonLocation);
-if(location.pathname.replace(/\\/+$/,"")==="/salons")requestSalonLocation();
+// Location is requested only after the visitor taps the location button.
 // CALL US is a normal /salons link so navigation works even if client-side handlers fail.
 </script>
 <script>
