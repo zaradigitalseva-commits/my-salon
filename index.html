@@ -479,15 +479,15 @@ async function loadSalons(){
   const matches=x=>!q||["name","area","city","state"].some(k=>String(x.data()[k]||"").toLowerCase().includes(q));
   const docs=snap.docs.filter(x=>isLive(x.data())&&matches(x));
   docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));
-  $("salonList").innerHTML=docs.map(x=>salonCard(x)).join("")||'<p class="muted">अभी कोई LIVE salon उपलब्ध नहीं है।</p>';
+  $("salonList").innerHTML=docs.map(x=>salonCard(x)).join("")||'<p class="muted">No Result</p>';
   $("nearbySalonList").innerHTML="";
   if(!userCoords){
    $("nearbyStatus").textContent="Nearby सैलून दूरी के अनुसार देखने के लिए “मेरी लोकेशन दिखाएँ” बटन दबाएँ। नीचे सभी LIVE salons उपलब्ध हैं।";
-   if(!docs.length){if(initSalonMap())salonMarkers.clearLayers();mapStatus("अभी कोई LIVE salon उपलब्ध नहीं है।")}
+   if(!docs.length){if(initSalonMap())salonMarkers.clearLayers();mapStatus("No Result")}
    return;
   }
   // Show every LIVE salon immediately; distance is added as each address is located.
-  $("nearbySalonList").innerHTML=docs.map(x=>salonCard(x)).join("")||'<p class="muted">अभी कोई LIVE salon उपलब्ध नहीं है।</p>';
+  $("nearbySalonList").innerHTML=docs.map(x=>salonCard(x)).join("")||'<p class="muted">No Result</p>';
   $("nearbyStatus").textContent="सभी LIVE सैलून दिख रहे हैं। दूरी और मैप लोकेशन खोजी जा रही है…";
   const located=await plotSalonsOnMap(docs);
   const distanceById=new Map((located||[]).map(item=>[item.doc.id,item.distance]));
@@ -495,7 +495,7 @@ async function loadSalons(){
    const dx=distanceById.get(x.id),dy=distanceById.get(y.id);
    if(dx==null&&dy==null)return 0;if(dx==null)return 1;if(dy==null)return -1;return dx-dy;
   });
-  $("nearbySalonList").innerHTML=ordered.map(x=>salonCard(x,distanceById.has(x.id)?distanceById.get(x.id):null)).join("")||'<p class="muted">अभी कोई LIVE salon उपलब्ध नहीं है।</p>';
+  $("nearbySalonList").innerHTML=ordered.map(x=>salonCard(x,distanceById.has(x.id)?distanceById.get(x.id):null)).join("")||'<p class="muted">No Result</p>';
   const missing=docs.length-(located||[]).length;
   $("nearbyStatus").textContent="नज़दीकी लोकेशन वाले सैलून पहले दिखाए गए हैं।"+(missing?" "+missing+" सैलून की दूरी उपलब्ध नहीं है, लेकिन वे सूची में शामिल हैं।":"");
  }catch(e){
