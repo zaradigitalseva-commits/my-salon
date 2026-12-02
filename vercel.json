@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/map",
+      "destination": "/map.html"
+    },
+    {
       "source": "/location",
       "destination": "/location.html"
     },
