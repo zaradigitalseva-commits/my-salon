@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#38bdf8"><title>MY SALON Map</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
+*{box-sizing:border-box}body{margin:0;background:#f3faff;color:#17324a;font-family:Arial,sans-serif}header{background:#38bdf8;padding:15px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#083344;text-decoration:none;font-weight:bold}.wrap{max-width:1100px;margin:22px auto;padding:0 14px}.panel{background:white;border:1px solid #d8edf8;border-radius:16px;padding:18px;box-shadow:0 5px 18px #164e6310}h1{margin:0 0 8px;font-size:24px}.muted{color:#64748b;line-height:1.5}.btn{border:0;border-radius:11px;background:#0284c7;color:white;padding:12px 16px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}.status{margin-top:12px;padding:11px;background:#eff8ff;color:#075985;border-radius:10px;min-height:42px}#map{height:min(70vh,680px);min-height:430px;border-radius:13px;margin-top:16px;background:#e2e8f0}.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}footer{text-align:center;padding:20px;color:#64748b}
+</style></head><body>
+<header><a href="/">MY SALON</a><a href="/location">📍 Nearby Salons</a><a href="/">⌂ Home</a></header>
+<main class="wrap"><section class="panel"><h1>🗺️ MY SALON Map / सैलून मैप</h1><p class="muted">मैप पर LIVE सैलून की लोकेशन देखें। अपनी लोकेशन दिखाने के लिए नीचे बटन दबाएँ और Browser में अनुमति दें।</p><button class="btn" id="locate" type="button">📍 मेरी लोकेशन दिखाएँ</button><div id="status" class="status" role="status" aria-live="polite">मैप लोड हो रहा है…</div><div id="map"></div><div class="legend"><span><i class="dot" style="background:#16a34a"></i>LIVE Salon</span><span><i class="dot" style="background:#0284c7"></i>आपकी लोकेशन</span></div></section></main><footer>MY SALON · Map</footer>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+"use strict";
+const config={apiKey:"AIzaSyD-FImEhSnsYKRqq7NjHbYJQB04KLhOvIE",authDomain:"my-salon-b71b1.firebaseapp.com",projectId:"my-salon-b71b1",storageBucket:"my-salon-b71b1.firebasestorage.app",messagingSenderId:"497426584536",appId:"1:497426584536:web:c4695aa1caaa5988b318ad"};
+const status=document.getElementById("status"),say=(s)=>status.textContent=s;
+const safe=(s)=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isLive=d=>["LIVE","ACTIVE","APPROVED"].includes(String(d.status||"").trim().toUpperCase())&&(!d.expiresAt||!d.expiresAt.toDate||d.expiresAt.toDate().getTime()>Date.now());
+const fullAddress=d=>[d.address,d.area,d.city,d.state,"India"].filter(Boolean).join(", ");
+let db,map,layer,userMarker;
+try{if(!firebase.apps.length)firebase.initializeApp(config);db=firebase.firestore()}catch(e){say("Firebase error: "+e.message)}
+if(window.L){map=L.map("map").setView([19.076,72.8777],10);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);layer=L.featureGroup().addTo(map)}
+async function load(){
+ if(!db||!map)return;
+ say("LIVE सैलून की लोकेशन खोजी जा रही है…");
+ try{
+  const snap=await db.collection("publicSalons").get(),docs=snap.docs.map(doc=>({id:doc.id,data:doc.data()||{}})).filter(x=>isLive(x.data));
+  if(!docs.length){say("अभी कोई LIVE salon उपलब्ध नहीं है।");return}
+  const bounds=[];
+  for(let i=0;i<docs.length;i++){
+   const item=docs[i],query=fullAddress(item.data);
+   if(query&&query!=="India"){
+    try{
+     const res=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
+     if(res.ok){const places=await res.json();if(places.length){const p=places[0],lat=Number(p.lat),lng=Number(p.lon);L.marker([lat,lng]).bindPopup("<b>"+safe(item.data.name||"Salon")+"</b><br>"+safe(query)+"<br><a href='/salons'>Salon details</a>").addTo(layer);bounds.push([lat,lng])}}
+    }catch(e){console.warn("Map address lookup failed",e)}
+   }
+   if(i<docs.length-1)await new Promise(resolve=>setTimeout(resolve,1050));
+  }
+  if(bounds.length){map.fitBounds(bounds,{padding:[30,30],maxZoom:14});say(bounds.length+" LIVE salon map पर दिखाए गए हैं।")}
+  else say("LIVE सैलून मिले, लेकिन उनके पते से map location नहीं मिली। पता जाँचें।");
+ }catch(e){say("सैलून लोड नहीं हुए। Firestore Rules जाँचें: "+e.message)}
+}
+document.getElementById("locate").addEventListener("click",()=>{
+ if(!navigator.geolocation){say("इस browser में location सुविधा उपलब्ध नहीं है।");return}
+ say("Browser location permission माँग रहा है…");
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const p=[pos.coords.latitude,pos.coords.longitude];
+  if(userMarker)map.removeLayer(userMarker);
+  userMarker=L.circleMarker(p,{radius:9,color:"#075985",fillColor:"#38bdf8",fillOpacity:1,weight:3}).bindPopup("आपकी लोकेशन").addTo(map);
+  map.setView(p,13);say("आपकी लोकेशन मैप पर दिख रही है।");
+ },err=>say(err.code===1?"Location permission Block है। Chrome Site Settings में Location को Allow करें।":"लोकेशन नहीं मिली। GPS चालू करके दोबारा प्रयास करें।"),{enableHighAccuracy:true,timeout:15000,maximumAge:300000});
+});
+load();
+})();
+</script></body></html>
