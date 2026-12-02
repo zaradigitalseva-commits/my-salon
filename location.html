@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#38bdf8">
+<title>Nearby Salons | MY SALON</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{font-family:Arial, sans-serif;color:#17324a;background:#f3faff}
+*{box-sizing:border-box}body{margin:0}header{background:#38bdf8;color:#083344;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px #0c4a6e20}header a{color:#083344;text-decoration:none;font-weight:700}.wrap{max-width:1050px;margin:22px auto;padding:0 14px}.panel{background:#fff;border:1px solid #d8edf8;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px #164e6310}h1{font-size:25px;margin:0 0 8px}p{line-height:1.55}.muted{color:#64748b}.btn{border:0;border-radius:11px;background:#0284c7;color:#fff;padding:12px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.btn.secondary{background:#e0f2fe;color:#075985}.status{margin-top:12px;padding:10px;border-radius:10px;background:#eff8ff;color:#075985;min-height:42px}#map{height:390px;border-radius:14px;overflow:hidden;background:#e2e8f0}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.salon{border:1px solid #e2e8f0;border-radius:13px;padding:14px;background:#fff}.salon h3{margin:0 0 6px}.salon img{width:100%;height:130px;object-fit:cover;border-radius:9px;margin-bottom:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tag{color:#047857;font-weight:700;font-size:13px}footer{text-align:center;color:#64748b;padding:20px}
+</style>
+</head>
+<body>
+<header><a href="/">MY SALON</a><a href="/">⌂ Home</a></header>
+<main class="wrap">
+<section class="panel">
+<h1>📍 Nearby Salons / आसपास के सैलून</h1>
+<p class="muted">अपनी लोकेशन की अनुमति दें। आपके आसपास के LIVE सैलून दूरी के अनुसार दिखेंगे। आप चाहें तो बिना लोकेशन अनुमति के भी सभी LIVE सैलून देख सकते हैं।</p>
+<button class="btn" id="locate" type="button">📍 मेरी लोकेशन दिखाएँ</button>
+<a class="btn secondary" href="/">Home पर जाएँ</a>
+<div id="status" class="status" role="status" aria-live="polite">लोकेशन देखने के लिए बटन दबाएँ।</div>
+</section>
+<section class="panel"><h2>Salon Map / सैलून मैप</h2><div id="map"></div></section>
+<section class="panel"><h2>LIVE Salons / सभी LIVE सैलून</h2><div id="salons" class="list"><p class="muted">सैलून लोड हो रहे हैं…</p></div></section>
+</main>
+<footer>MY SALON · Nearby LIVE Salons</footer>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+"use strict";
+const firebaseConfig={apiKey:"AIzaSyD-FImEhSnsYKRqq7NjHbYJQB04KLhOvIE",authDomain:"my-salon-b71b1.firebaseapp.com",projectId:"my-salon-b71b1",storageBucket:"my-salon-b71b1.firebasestorage.app",messagingSenderId:"497426584536",appId:"1:497426584536:web:c4695aa1caaa5988b318ad"};
+const statusEl=document.getElementById("status");
+const listEl=document.getElementById("salons");
+const setStatus=(message)=>{statusEl.textContent=message};
+const esc=(value)=>String(value||"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const live=(d)=>["LIVE","ACTIVE","APPROVED"].includes(String(d.status||"").trim().toUpperCase())&&(!d.expiresAt||!d.expiresAt.toDate||d.expiresAt.toDate().getTime()>Date.now());
+const address=(d)=>[d.address,d.area,d.city,d.state,"India"].filter(Boolean).join(", ");
+const distance=(a,b)=>{const rad=(v)=>v*Math.PI/180;const x=rad(b.lat-a.lat),y=rad(b.lng-a.lng);const h=Math.sin(x/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(y/2)**2;return 6371*2*Math.asin(Math.sqrt(h))};
+let db,map,markers,userPoint=null,records=[];
+try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);db=firebase.firestore()}catch(e){setStatus("Firebase शुरू नहीं हुआ: "+e.message)}
+if(window.L){map=L.map("map").setView([19.076,72.8777],10);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);markers=L.featureGroup().addTo(map)}
+function drawList(items){listEl.innerHTML=items.map(({id,d,km})=>'<article class="salon">'+(d.imageUrl?'<img loading="lazy" src="'+esc(d.imageUrl)+'" alt="Salon photo">':'')+'<h3>'+esc(d.name||"Salon")+'</h3><p class="muted">'+esc([d.area,d.city,d.state].filter(Boolean).join(", "))+'</p>'+(km!=null?'<p>आपसे दूरी: <b>'+km.toFixed(1)+' km</b></p>':'')+'<span class="tag">● LIVE</span><div class="actions"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address(d))+'" target="_blank" rel="noopener">रास्ता देखें</a><a class="btn secondary" href="/?salon='+encodeURIComponent(id)+'">Salon खोलें</a></div></article>').join("")||'<p class="muted">अभी कोई LIVE salon उपलब्ध नहीं है।</p>'}
+async function locateAddresses(){
+ if(!map||!markers)return;
+ markers.clearLayers();
+ const bounds=[];
+ for(let i=0;i<records.length;i++){
+  const item=records[i],query=address(item.d);
+  if(query&&query!=="India"){
+   try{
+    const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
+    if(response.ok){const found=await response.json();if(found.length){const lat=Number(found[0].lat),lng=Number(found[0].lon);item.point={lat,lng};const marker=L.marker([lat,lng]).bindPopup("<b>"+esc(item.d.name)+"</b><br>"+esc(query));markers.addLayer(marker);bounds.push([lat,lng]);}}
+   }catch(e){console.warn("Address lookup failed",e)}
+  }
+  if(i<records.length-1)await new Promise((resolve)=>setTimeout(resolve,1050));
+ }
+ if(userPoint){const marker=L.circleMarker([userPoint.lat,userPoint.lng],{radius:9,color:"#0369a1",fillColor:"#38bdf8",fillOpacity:1,weight:3}).bindPopup("आपकी लोकेशन").addTo(map);bounds.push([userPoint.lat,userPoint.lng])}
+ if(bounds.length)map.fitBounds(bounds,{padding:[25,25],maxZoom:14});
+}
+async function loadSalons(){
+ if(!db)return;
+ try{
+  const snap=await db.collection("publicSalons").get();
+  records=snap.docs.map((doc)=>({id:doc.id,d:doc.data()||{}}).filter?null:{id:doc.id,d:doc.data()||{}}).filter(Boolean).filter((x)=>live(x.d));
+  drawList(records);
+  if(!records.length)setStatus("अभी कोई LIVE salon उपलब्ध नहीं है।");
+ }catch(e){listEl.textContent="Salon list लोड नहीं हुई। Firestore Rules जाँचें।";setStatus("Salon list error: "+e.message)}
+}
+document.getElementById("locate").addEventListener("click",function(){
+ if(!navigator.geolocation){setStatus("इस browser में location सुविधा उपलब्ध नहीं है।");return}
+ setStatus("Browser location permission माँग रहा है…");
+ navigator.geolocation.getCurrentPosition(async function(position){
+  userPoint={lat:position.coords.latitude,lng:position.coords.longitude};
+  if(map){map.setView([userPoint.lat,userPoint.lng],13);L.circleMarker([userPoint.lat,userPoint.lng],{radius:9,color:"#0369a1",fillColor:"#38bdf8",fillOpacity:1,weight:3}).bindPopup("आपकी लोकेशन").addTo(map)}
+  if(records.length){for(const item of records){if(item.point)item.km=distance(userPoint,item.point)}records.sort((a,b)=>(a.km??Infinity)-(b.km??Infinity));drawList(records)}
+  setStatus("आपकी लोकेशन मिल गई। आसपास के LIVE सैलून खोजे जा रहे हैं…");
+  await locateAddresses();
+  for(const item of records){if(item.point)item.km=distance(userPoint,item.point)}
+  records.sort((a,b)=>(a.km??Infinity)-(b.km??Infinity));drawList(records);
+  setStatus("नज़दीकी LIVE सैलून सबसे पहले दिखाए गए हैं।");
+ },function(error){
+  const message=error.code===1?"Location permission Block है। Chrome में address bar के पास site settings खोलकर Location को Allow करें।":"लोकेशन नहीं मिल सकी। Browser location और GPS चालू करके दोबारा प्रयास करें।";
+  setStatus(message);
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:300000});
+});
+loadSalons();
+})();
+</script>
+</body>
+</html>
