@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/location",
+      "destination": "/location.html"
+    },
+    {
       "source": "/about",
       "destination": "/"
     },
