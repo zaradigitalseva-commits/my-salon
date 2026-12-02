@@ -42,7 +42,7 @@ const distance=(a,b)=>{const rad=(v)=>v*Math.PI/180;const x=rad(b.lat-a.lat),y=r
 let db,map,markers,userPoint=null,records=[];
 try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);db=firebase.firestore()}catch(e){setStatus("Firebase शुरू नहीं हुआ: "+e.message)}
 if(window.L){map=L.map("map").setView([19.076,72.8777],10);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);markers=L.featureGroup().addTo(map)}
-function drawList(items){listEl.innerHTML=items.map(({id,d,km})=>'<article class="salon">'+(d.imageUrl?'<img loading="lazy" src="'+esc(d.imageUrl)+'" alt="Salon photo">':'')+'<h3>'+esc(d.name||"Salon")+'</h3><p class="muted">'+esc([d.area,d.city,d.state].filter(Boolean).join(", "))+'</p>'+(km!=null?'<p>आपसे दूरी: <b>'+km.toFixed(1)+' km</b></p>':'')+'<span class="tag">● LIVE</span><div class="actions"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address(d))+'" target="_blank" rel="noopener">रास्ता देखें</a><a class="btn secondary" href="/?salon='+encodeURIComponent(id)+'">Salon खोलें</a></div></article>').join("")||'<p class="muted">अभी कोई LIVE salon उपलब्ध नहीं है।</p>'}
+function drawList(items){listEl.innerHTML=items.map(({id,d,km})=>'<article class="salon">'+(d.imageUrl?'<img loading="lazy" src="'+esc(d.imageUrl)+'" alt="Salon photo">':'')+'<h3>'+esc(d.name||"Salon")+'</h3><p class="muted">'+esc([d.area,d.city,d.state].filter(Boolean).join(", "))+'</p>'+(km!=null?'<p>आपसे दूरी: <b>'+km.toFixed(1)+' km</b></p>':'')+'<span class="tag">● LIVE</span><div class="actions"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address(d))+'" target="_blank" rel="noopener">रास्ता देखें</a><a class="btn secondary" href="/salons">सभी सैलून देखें</a></div></article>').join("")||'<p class="muted">अभी कोई LIVE salon उपलब्ध नहीं है।</p>'}
 async function locateAddresses(){
  if(!map||!markers)return;
  markers.clearLayers();
@@ -64,7 +64,7 @@ async function loadSalons(){
  if(!db)return;
  try{
   const snap=await db.collection("publicSalons").get();
-  records=snap.docs.map((doc)=>({id:doc.id,d:doc.data()||{}}).filter?null:{id:doc.id,d:doc.data()||{}}).filter(Boolean).filter((x)=>live(x.d));
+  records=snap.docs.map((doc)=>({id:doc.id,d:doc.data()||{}})).filter((x)=>live(x.d));
   drawList(records);
   if(!records.length)setStatus("अभी कोई LIVE salon उपलब्ध नहीं है।");
  }catch(e){listEl.textContent="Salon list लोड नहीं हुई। Firestore Rules जाँचें।";setStatus("Salon list error: "+e.message)}
