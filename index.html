@@ -423,7 +423,6 @@ function publicSalonData(id,d,overrides={}){
  return data;
 }
 async function syncPublicSalonsOnce(){
- if(publicListingsSynced)return;
  let cursor=null;
  while(true){
   let query=db.collection("salons").orderBy(firebase.firestore.FieldPath.documentId()).limit(400);
@@ -598,7 +597,7 @@ async function adminDashboard(){
   const snap=await db.collection("salons").get();
   const records=snap.docs.map(x=>({id:x.id,d:x.data()||{}}));
   let syncWarning="";
-  if(!publicListingsSynced){try{await syncPublicSalonsOnce()}catch(syncErr){syncWarning="Public listing sync नहीं हुआ: "+syncErr.message}}
+  try{await syncPublicSalonsOnce()}catch(syncErr){syncWarning="Public listing sync नहीं हुआ: "+syncErr.message}
   const count=(fn)=>records.filter(x=>fn(x.d)).length;
   const isPending=d=>["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW"].includes(String(d.status||"").toUpperCase());
   const isSubmitted=d=>["SUBMITTED_FOR_REVIEW","RENEWAL_REVIEW"].includes(String(d.paymentStatus||"").toUpperCase());
