@@ -30,7 +30,7 @@ async function adminDashboard(){
     return !q||["name","ownerName","phone","area","city","state"].some(k=>String(d[k]||"").toLowerCase().includes(q));
    }).sort((a,b)=>(b.d.createdAt?.seconds||0)-(a.d.createdAt?.seconds||0));
    const rows=list.map(({id,d})=>{
-    const status=statusOf(d),payment=String(d.paymentStatus||"MANUAL_PAYMENT").toUpperCase();
+    const status=isExpired(d)?"EXPIRED":statusOf(d),payment=String(d.paymentStatus||"MANUAL_PAYMENT").toUpperCase();
     const pending=isPending(d),renewalReview=isSubmitted(d)&&!pending;
     const canApprove=pending||renewalReview;
     const digits=String(d.phone||"").replace(/\\D/g,"");
