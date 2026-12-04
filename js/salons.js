@@ -54,7 +54,7 @@ window.openSalon=async id=>{
   $("detailBody").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(err){console.error("Salon page load failed",err);alert("Salon Website लोड नहीं हुई: "+err.message)}
 };
-function returnToMarketplace(){$("salonDetail").hidden=true;$("salons").classList.remove("hidden");$("brandName").textContent="MY SALON";$("brandLink").setAttribute("aria-label","MY SALON home");$("mainNav").querySelectorAll("a").forEach(a=>a.remove());$("mainNav").insertAdjacentHTML("afterbegin", '<a href="#salons">Salons</a><a href="#services">Services</a><a href="#register">Register</a>');document.title="MY SALON | Beauty • Style • Care";window.scrollTo({top:0,behavior:"smooth"})}
+function returnToMarketplace(){if(publicSalonUnsubscribe){publicSalonUnsubscribe();publicSalonUnsubscribe=null}if(publicServiceUnsubscribe){publicServiceUnsubscribe();publicServiceUnsubscribe=null}if(publicOfferUnsubscribe){publicOfferUnsubscribe();publicOfferUnsubscribe=null}$("salonDetail").hidden=true;$("salons").classList.remove("hidden");$("brandName").textContent="MY SALON";$("brandLink").setAttribute("aria-label","MY SALON home");$("mainNav").querySelectorAll("a").forEach(a=>a.remove());$("mainNav").insertAdjacentHTML("afterbegin", '<a href="#salons">Salons</a><a href="#services">Services</a><a href="#register">Register</a>');document.title="MY SALON | Beauty • Style • Care";window.scrollTo({top:0,behavior:"smooth"})}
 window.bookService=async serviceId=>{
  if(!user)return alert("Appointment के लिए पहले Google Login करें।");
  const service=services.find(x=>x.id===serviceId);
