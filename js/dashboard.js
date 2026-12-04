@@ -81,15 +81,19 @@ window.adminApprove=async id=>{
   const renewal=["LIVE","ACTIVE","APPROVED"].includes(status)&&["SUBMITTED_FOR_REVIEW","RENEWAL_REVIEW"].includes(String(d.paymentStatus||"").toUpperCase());
   if(!pending&&!renewal)return alert("यह Salon approval के लिए pending नहीं है।");
   if(!confirm("क्या WhatsApp पर बात करके भुगतान प्राप्त हो गया है? मंज़ूरी के बाद Salon LIVE होगा।"))return;
+  const durationInput=prompt("Salon कितने दिनों के लिए LIVE करना है? दिनों की संख्या लिखें:", "30");
+  if(durationInput===null)return;
+  const durationDays=Number(durationInput.trim());
+  if(!Number.isInteger(durationDays)||durationDays<1||durationDays>3650)return alert("1 से 3650 दिनों के बीच सही अवधि लिखें।");
   const now=new Date(),old=d.expiresAt&&typeof d.expiresAt.toDate==="function"?d.expiresAt.toDate():null;
   const start=renewal&&old&&old>now?old:now;
-  start.setDate(start.getDate()+30);
+  start.setDate(start.getDate()+durationDays);
   const expiresAt=firebase.firestore.Timestamp.fromDate(start),batch=db.batch();
   const updated={...d,status:"LIVE",paymentStatus:"VERIFIED",activatedAt:firebase.firestore.Timestamp.fromDate(now),expiresAt};
   batch.update(ref,{status:"LIVE",paymentStatus:"VERIFIED",activatedAt:firebase.firestore.Timestamp.fromDate(now),expiresAt,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   batch.set(db.collection("publicSalons").doc(id),publicSalonData(id,updated));
   await batch.commit();
-  alert("Salon 30 दिनों के लिए LIVE कर दिया गया।");
+  alert("Salon "+durationDays+" दिनों के लिए LIVE कर दिया गया।");
   showDashboard();
  }catch(err){alert("Approval नहीं हुआ: "+err.message)}
 };
