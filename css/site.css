@@ -302,3 +302,6 @@ body.dashboard-open #dashboard{display:block!important}
 
 /* Approved salon owners should see their owner dashboard, not the registration form. */
 body.owner-dashboard-view #register{display:none!important}
+
+/* Approved owners already have a salon: hide the new-registration menu link. */
+body.owner-dashboard-view #mainNav a[href="/register"],body.owner-dashboard-view a[href="/register"]{display:none!important}
