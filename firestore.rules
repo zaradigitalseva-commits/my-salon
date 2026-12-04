@@ -44,16 +44,6 @@ service cloud.firestore {
       return isSalonOwner(resource.data.salonId);
     }
 
-    function validPaymentSubmission() {
-      return request.resource.data.utr is string
-        && request.resource.data.utr.size() >= 6
-        && request.resource.data.utr.size() <= 40
-        && request.resource.data.paymentProofUrl is string
-        && request.resource.data.paymentProofUrl.matches('^https://.+')
-        && request.resource.data.paymentStatus == 'SUBMITTED_FOR_REVIEW'
-        && request.resource.data.updatedAt is timestamp;
-    }
-
     match /publicSettings/{id} {
       allow read: if true;
       allow write: if isAdmin();
@@ -101,26 +91,33 @@ service cloud.firestore {
     }
 
     match /salons/{salonId} {
-      // Public users can see approved listings; owners can always see their own
-      // record, including rejected, suspended, and expired salons.
+      // LIVE/ACTIVE/APPROVED salons are publicly discoverable.
+      // Owners can always read their own application, regardless of status.
       allow read: if isAdmin()
-        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+        || (signedIn() && resource.data.ownerUid == request.auth.uid)
+        || (
+          resource.data.status in ['LIVE', 'ACTIVE', 'APPROVED']
+          && (
+            !('expiresAt' in resource.data)
+            || resource.data.expiresAt > request.time
+          )
+        );
 
+      // New registration: no online payment, UTR, payment proof, or fixed plan fee.
+      // Payment is handled manually by the Admin over WhatsApp.
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly([
           'name', 'ownerName', 'phone', 'area', 'city', 'state',
-          'imageUrl', 'logoUrl', 'address', 'ownerUid', 'status', 'paymentStatus',
-          'planFee', 'createdAt', 'updatedAt'
+          'imageUrl', 'logoUrl', 'address', 'ownerUid', 'status',
+          'createdAt', 'updatedAt'
         ])
         && request.resource.data.keys().hasAll([
           'name', 'ownerName', 'phone', 'area', 'city', 'state',
-          'imageUrl', 'logoUrl', 'address', 'ownerUid', 'status', 'paymentStatus',
-          'planFee', 'createdAt', 'updatedAt'
+          'imageUrl', 'address', 'ownerUid', 'status',
+          'createdAt', 'updatedAt'
         ])
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == 'WAITING_APPROVAL'
-        && request.resource.data.paymentStatus == 'AWAITING_ADMIN_PAYMENT'
-        && request.resource.data.planFee == 599
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 100
@@ -144,9 +141,9 @@ service cloud.firestore {
             && request.resource.data.imageUrl.matches('^data:image/webp;base64,[A-Za-z0-9+/]+={0,2}$')
           )
         )
-        && request.resource.data.logoUrl is string
         && (
-          request.resource.data.logoUrl == ''
+          !('logoUrl' in request.resource.data)
+          || request.resource.data.logoUrl == ''
           || request.resource.data.logoUrl.matches('^https://.+')
           || (
             request.resource.data.logoUrl.size() <= 70000
@@ -158,36 +155,34 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp;
 
+      // Only Admin can approve/reject, change LIVE status, or record manual payment.
+      // Salon owners may edit profile details only after their salon is LIVE.
       allow update: if isAdmin()
-        // First registration payment can be submitted again after rejection.
-        || (
-          isSalonOwner(salonId)
-          && resource.data.status in ['PENDING_PAYMENT', 'PENDING_REVIEW', 'REJECTED']
-          && resource.data.paymentStatus != 'SUBMITTED_FOR_REVIEW'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'utr', 'paymentProofUrl', 'paymentStatus', 'updatedAt'
-          ])
-          && validPaymentSubmission()
-        )
-        // Renewal can be submitted even after the salon's expiry date.
-        || (
-          isSalonOwner(salonId)
-          && resource.data.status in ['LIVE', 'ACTIVE', 'APPROVED']
-          && resource.data.paymentStatus != 'SUBMITTED_FOR_REVIEW'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'utr', 'paymentProofUrl', 'paymentStatus', 'updatedAt'
-          ])
-          && validPaymentSubmission()
-        )
-        // Profile fields cannot alter payment status, plan price, or proof.
         || (
           ownsActiveSalon(salonId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'phone', 'whatsapp', 'address', 'imageUrl', 'description',
+            'name', 'ownerName', 'phone', 'whatsapp', 'area', 'city', 'state',
+            'address', 'imageUrl', 'logoUrl', 'about', 'description',
             'openingHours', 'facebookUrl', 'updatedAt'
           ])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 100
+          && request.resource.data.ownerName is string
+          && request.resource.data.ownerName.size() <= 80
           && request.resource.data.phone is string
           && request.resource.data.phone.matches('^[0-9]{10}$')
+          && request.resource.data.whatsapp is string
+          && (
+            request.resource.data.whatsapp == ''
+            || request.resource.data.whatsapp.matches('^[0-9]{10,15}$')
+          )
+          && request.resource.data.area is string
+          && request.resource.data.area.size() <= 100
+          && request.resource.data.city is string
+          && request.resource.data.city.size() <= 80
+          && request.resource.data.state is string
+          && request.resource.data.state.size() <= 80
           && request.resource.data.address is string
           && request.resource.data.address.size() <= 200
           && request.resource.data.imageUrl is string
@@ -199,17 +194,24 @@ service cloud.firestore {
               && request.resource.data.imageUrl.matches('^data:image/webp;base64,[A-Za-z0-9+/]+={0,2}$')
             )
           )
-          && request.resource.data.whatsapp is string
           && (
-            request.resource.data.whatsapp == ''
-            || request.resource.data.whatsapp.matches('^[0-9]{10,15}$')
+            !('logoUrl' in request.resource.data)
+            || request.resource.data.logoUrl == ''
+            || request.resource.data.logoUrl.matches('^https://.+')
+            || (
+              request.resource.data.logoUrl.size() <= 70000
+              && request.resource.data.logoUrl.matches('^data:image/webp;base64,[A-Za-z0-9+/]+={0,2}$')
+            )
           )
-          && request.resource.data.description is string
-          && request.resource.data.description.size() <= 500
-          && request.resource.data.openingHours is string
-          && request.resource.data.openingHours.size() <= 180
-          && request.resource.data.facebookUrl is string
-          && (request.resource.data.facebookUrl == '' || request.resource.data.facebookUrl.matches('^https://.+'))
+          && (!('about' in request.resource.data)
+            || (request.resource.data.about is string && request.resource.data.about.size() <= 1500))
+          && (!('description' in request.resource.data)
+            || (request.resource.data.description is string && request.resource.data.description.size() <= 1500))
+          && (!('openingHours' in request.resource.data)
+            || (request.resource.data.openingHours is string && request.resource.data.openingHours.size() <= 180))
+          && (!('facebookUrl' in request.resource.data)
+            || (request.resource.data.facebookUrl is string
+              && (request.resource.data.facebookUrl == '' || request.resource.data.facebookUrl.matches('^https://.+'))))
           && request.resource.data.updatedAt is timestamp
         );
 
