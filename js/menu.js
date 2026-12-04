@@ -1,0 +1,2 @@
+
+function toggleSalonMenu(event){if(event){event.preventDefault();event.stopPropagation();}var menu=document.getElementById("mainNav"),button=document.getElementById("menuToggle");if(!menu||!button)return;var opened=menu.classList.toggle("is-open");button.setAttribute("aria-expanded",String(opened));button.setAttribute("aria-label",opened?"Close menu":"Open menu");button.textContent=opened?"×":"☰";}
