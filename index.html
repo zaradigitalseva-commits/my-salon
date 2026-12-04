@@ -320,7 +320,7 @@ function toggleSalonMenu(event){if(event){event.preventDefault();event.stopPropa
 <h3>Website and listing information / वेबसाइट और लिस्टिंग से जुड़ी जानकारी</h3><p>If you notice incorrect or incomplete information on a salon listing, please contact the salon owner to confirm the correct details. For general website navigation, you can use the Home, All Salons, Services and Registration links available on this website.</p>
 <p>किसी लिस्टिंग में गलत या अधूरी जानकारी दिखे तो सही जानकारी की पुष्टि संबंधित सैलून मालिक से करें। वेबसाइट इस्तेमाल करने के लिए Home, All Salons, Services और Registration पेज के लिंक उपलब्ध हैं।</p>
 <a class="legacy-call" href="/salons">EXPLORE SALONS / सैलून देखें</a> <a class="shop-contact-link" href="/register">REGISTER YOUR SALON / रजिस्टर करें</a></section><section class="legacy-section" id="marketVisit"><h2>Visit a salon near you</h2><p>Salon locations, opening hours and contact information are provided on each salon's listing.</p><a class="legacy-call" href="#salons">FIND A SALON</a></section>
-<section class="wrap" id="salons"><div class="row"><input id="search" type="search" aria-label="Salon खोजें" placeholder="Salon, area, city या state खोजें"><a class="btn" href="/map" style="min-height:54px;border-radius:13px;white-space:nowrap">🗺️ पूरा Map देखें / Open Map</a></div><div class="panel" style="margin-top:18px"><h2 style="margin:0 0 8px">Nearby Salons Map / आसपास के सैलून</h2><p id="mapStatus" class="muted">आपकी लोकेशन की अनुमति मिलने पर आसपास के LIVE सैलून मैप पर दिखेंगे।</p><button id="locateSalons" class="btn" type="button">📍 मेरी लोकेशन दिखाएँ</button><div id="salonMap" role="region" aria-label="Nearby salon map" style="height:420px;margin-top:14px;border-radius:16px;overflow:hidden;background:#eef4f7"></div></div><div class="panel" style="margin-top:18px"><h2 style="margin:0 0 8px">Nearby LIVE Salons / आसपास के LIVE सैलून</h2><p id="nearbyStatus" class="muted">आसपास के सैलून सबसे ऊपर देखने के लिए अपनी लोकेशन Allow करें।</p><div id="nearbySalonList" class="grid"></div></div><div class="panel" style="margin-top:22px"><h2 style="margin:0 0 8px">All MY SALON Listings / MY SALON से जुड़े सभी सैलून</h2><p class="muted">यहाँ सभी LIVE और APPROVED सैलून की सूची दिखाई जाएगी।</p><div id="salonList" class="grid"></div></div></section>
+<section class="wrap" id="salons"><div class="row"><input id="search" type="search" aria-label="Salon खोजें" placeholder="Salon, area, city या state खोजें"></div><div id="salonList" class="grid" style="margin-top:22px"></div></section>
 <section class="wrap legacy-services-page" id="services"><div class="section-title"><div><h2>Salon &amp; Beauty Services / सैलून और ब्यूटी सेवाएँ</h2><p class="muted">Explore common services you may find at salons listed on MY SALON. Each salon independently decides which services it offers, its prices and appointment availability.</p></div></div>
 <p>MY SALON helps visitors discover local businesses that provide beauty, grooming and personal-care services. The categories below are general examples to help you understand what to look for. Not every salon offers every service. Please check the individual salon profile and contact the salon to confirm exact details before booking or visiting.</p>
 <div class="shop-service-grid">
@@ -471,7 +471,7 @@ async function plotSalonsOnMap(docs){
 function showSalonOnMap(id){const item=(window.salonLocated||[]).find(x=>x.doc.id===id);if(!item){mapStatus("इस सैलून का सही map address उपलब्ध नहीं है।");return}if(!initSalonMap())return;salonMap.setView([item.point.lat,item.point.lng],16);item.marker.openPopup();$("salonMap").scrollIntoView({behavior:"smooth",block:"center"});const directions="https://www.google.com/maps/dir/?api=1&destination="+item.point.lat+","+item.point.lng+(userCoords?"&origin="+userCoords.lat+","+userCoords.lng:"");const status=$("mapStatus");if(status){status.innerHTML="Selected: "+esc(item.doc.data().name)+' · <a href="'+directions+'" target="_blank" rel="noopener">Google Maps में रास्ता खोलें</a>'}}
 
 function requestSalonLocation(){if(!navigator.geolocation){mapStatus("इस डिवाइस में लोकेशन उपलब्ध नहीं है।");return}mapStatus("आपकी लोकेशन की अनुमति का इंतज़ार है…");navigator.geolocation.getCurrentPosition(pos=>{userCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};if(initSalonMap()){salonMap.setView([userCoords.lat,userCoords.lng],12);if(userMapMarker)salonMap.removeLayer(userMapMarker);userMapMarker=L.circleMarker([userCoords.lat,userCoords.lng],{radius:9,color:"#176b91",fillColor:"#38bdf8",fillOpacity:1,weight:3}).bindPopup("आपकी वर्तमान लोकेशन").addTo(salonMap);if(salonMarkers&&salonMarkers.getLayers().length){const b=salonMarkers.getBounds();b.extend([userCoords.lat,userCoords.lng]);salonMap.fitBounds(b,{padding:[28,28],maxZoom:13})}}mapStatus("लोकेशन मिल गई। आसपास के LIVE सैलून दूरी के अनुसार दिखाए जा रहे हैं।");loadSalons().catch(err=>{console.error("Nearby salon refresh failed",err);$("nearbyStatus").textContent="Nearby सूची अपडेट नहीं हुई। कृपया दोबारा प्रयास करें।"})},err=>{const message=err.code===1?"लोकेशन अनुमति नहीं मिली। Browser में Location Allow करें। नीचे सभी LIVE सैलून की सूची उपलब्ध है।":"लोकेशन नहीं मिल सकी। नीचे सभी LIVE सैलून की सूची उपलब्ध है।";mapStatus(message);$("nearbyStatus").textContent=message},{enableHighAccuracy:true,timeout:12000,maximumAge:300000})}
-function salonCard(x,distance=null){const d=x.data(),imageUrl=safeImageUrl(d.imageUrl)?esc(d.imageUrl):"";return '<article class="card">'+(imageUrl?'<img src="'+imageUrl+'" alt="Salon photo" loading="lazy" decoding="async">':'<div class="art" style="min-height:105px;font-size:45px">💇‍♀️</div>')+'<h3>'+esc(d.name)+'</h3><p class="muted">'+esc([d.area,d.city,d.state].filter(Boolean).join(", "))+'</p>'+(distance!==null?'<p class="muted">आपसे दूरी: '+distance.toFixed(1)+' km</p>':'')+'<span class="badge">LIVE</span><div class="actions"><button class="btn" onclick="openSalon(\\''+x.id+'\\')">Open Salon Website / सैलून खोलें</button></div></article>'}
+function salonCard(x){const d=x.data(),imageUrl=safeImageUrl(d.imageUrl)?esc(d.imageUrl):"";return '<article class="card" role="button" tabindex="0" aria-label="Open '+esc(d.name)+' salon page" style="cursor:pointer" onclick="openSalon(\\''+x.id+'\\')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();openSalon(\\''+x.id+'\\')}">'+(imageUrl?'<img src="'+imageUrl+'" alt="Salon photo" loading="lazy" decoding="async">':'<div class="art" style="min-height:105px;font-size:45px">💇‍♀️</div>')+'<h3>'+esc(d.name)+'</h3><p class="muted">'+esc([d.area,d.city,d.state].filter(Boolean).join(", "))+'</p><span class="badge">LIVE</span><p class="muted small" style="margin-top:10px">पूरी जानकारी देखने के लिए क्लिक करें →</p></article>'}
 async function loadSalons(){
  try{
   const snap=await db.collection("publicSalons").get();
@@ -480,43 +480,14 @@ async function loadSalons(){
   const docs=snap.docs.filter(x=>isLive(x.data())&&matches(x));
   docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));
   const emptyHtml=q
-   ?'<p class="muted">No Result — “'+esc(q)+'” से कोई LIVE salon नहीं मिला। Salon का नाम, area, city या address जाँचें।</p>'
-   :'<p class="muted">अभी कोई LIVE salon उपलब्ध नहीं है। नए salons Admin की मंज़ूरी के बाद यहाँ दिखाई देंगे।</p>';
-  const emptyMessage=q
-   ?'No Result — “'+q+'” से कोई LIVE salon नहीं मिला। नाम, area, city या address जाँचें।'
-   :'अभी कोई LIVE salon उपलब्ध नहीं है। Admin की मंज़ूरी के बाद salon यहाँ दिखाई देंगे।';
+   ?'<p class="muted" style="grid-column:1/-1">“'+esc(q)+'” से कोई LIVE salon नहीं मिला। नाम, area, city या address जाँचें।</p>'
+   :'<p class="muted" style="grid-column:1/-1">अभी कोई LIVE salon उपलब्ध नहीं है। नए salons Admin की मंज़ूरी के बाद यहाँ दिखाई देंगे।</p>';
   $("salonList").innerHTML=docs.map(x=>salonCard(x)).join("")||emptyHtml;
-  $("nearbySalonList").innerHTML="";
-  if(!userCoords){
-   $("nearbyStatus").textContent=docs.length
-    ?"Nearby सैलून दूरी के अनुसार देखने के लिए “मेरी लोकेशन दिखाएँ” बटन दबाएँ। नीचे सभी LIVE salons उपलब्ध हैं।"
-    :emptyMessage;
-   if(!docs.length){if(initSalonMap())salonMarkers.clearLayers();mapStatus(emptyMessage)}
-   return;
-  }
-  // Show every LIVE salon immediately; distance is added as each address is located.
-  $("nearbySalonList").innerHTML=docs.map(x=>salonCard(x)).join("")||emptyHtml;
-  if(!docs.length){
-   $("nearbyStatus").textContent=emptyMessage;
-   if(initSalonMap())salonMarkers.clearLayers();
-   mapStatus(emptyMessage);
-   return;
-  }
-  $("nearbyStatus").textContent="सभी LIVE सैलून दिख रहे हैं। दूरी और मैप लोकेशन खोजी जा रही है…";
-  const located=await plotSalonsOnMap(docs);
-  const distanceById=new Map((located||[]).map(item=>[item.doc.id,item.distance]));
-  const ordered=[...docs].sort((x,y)=>{
-   const dx=distanceById.get(x.id),dy=distanceById.get(y.id);
-   if(dx==null&&dy==null)return 0;if(dx==null)return 1;if(dy==null)return -1;return dx-dy;
-  });
-  $("nearbySalonList").innerHTML=ordered.map(x=>salonCard(x,distanceById.has(x.id)?distanceById.get(x.id):null)).join("")||emptyHtml;
-  const missing=docs.length-(located||[]).length;
-  $("nearbyStatus").textContent="नज़दीकी लोकेशन वाले सैलून पहले दिखाए गए हैं।"+(missing?" "+missing+" सैलून की दूरी उपलब्ध नहीं है, लेकिन वे सूची में शामिल हैं।":"");
  }catch(e){
-  console.error(e);$("salonList").textContent="Salon list लोड नहीं हुई। Firestore Rules या इंटरनेट कनेक्शन जाँचें।";$("nearbySalonList").textContent="Nearby सूची लोड नहीं हुई।";$("nearbyStatus").textContent="सूची लोड करने में समस्या हुई। कृपया Search दोबारा दबाएँ।";
+  console.error(e);
+  $("salonList").textContent="Salon list लोड नहीं हुई। Firestore Rules या इंटरनेट कनेक्शन जाँचें।";
  }
 }
-
 window.openSalon=async id=>{
  const d=await db.collection("publicSalons").doc(id).get();
  if(!d.exists||!isLive(d.data()))return;
