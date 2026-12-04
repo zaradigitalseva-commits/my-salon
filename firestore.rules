@@ -107,7 +107,6 @@ service cloud.firestore {
         || (signedIn() && resource.data.ownerUid == request.auth.uid);
 
       allow create: if signedIn()
-        && request.auth.token.email_verified == true
         && request.resource.data.keys().hasOnly([
           'name', 'ownerName', 'phone', 'area', 'city', 'state',
           'imageUrl', 'logoUrl', 'address', 'ownerUid', 'status', 'paymentStatus',
