@@ -1,0 +1,288 @@
+
+:root{--p:#e9168c;--v:#7828c8;--g:#d99a27;--ink:#29172d;--muted:#786b7c;--line:#f1d7e7;--bg:#fff8fc}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;color:var(--ink);background:linear-gradient(180deg,#fff7fb,#fff 55%,#fff8fc)}header{position:sticky;top:0;z-index:9;background:#ffffffed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{max-width:1200px;margin:auto;padding:10px 18px;display:flex;align-items:center;gap:14px}.brand{display:flex;align-items:center;min-width:0;text-decoration:none}.brand-name{font-size:clamp(21px,3vw,29px);font-weight:950;letter-spacing:-.04em;background:linear-gradient(90deg,var(--p),var(--v),var(--g));color:transparent;background-clip:text;white-space:nowrap}.navlinks{margin-left:auto;display:flex;gap:18px}.nav a{color:var(--ink);text-decoration:none;font-weight:750}.wrap{max-width:1200px;margin:auto;padding:25px 18px}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding-top:42px;padding-bottom:35px}.art,.panel,.card{background:white;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 35px #813b6c0c}.art{min-height:260px;display:grid;place-items:center;background:linear-gradient(135deg,#ffe0f0,#f2e4ff 60%,#fff0d7);font-size:100px}.eyebrow{color:#a20d68;background:#ffe8f5;border:1px solid #ffd0e9;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:900}h1{font-size:clamp(36px,5vw,62px);line-height:1.05;margin:18px 0}h1 span{background:linear-gradient(90deg,var(--p),var(--v),var(--g));color:transparent;background-clip:text}.muted{color:var(--muted);line-height:1.6}.btn{border:0;border-radius:30px;padding:11px 16px;background:linear-gradient(120deg,var(--p),var(--v));color:white;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center}.btn.alt{background:#fff0f8;color:#a20d68;border:1px solid #f2bddb}.btn:disabled{opacity:.55;cursor:not-allowed}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card,.panel{padding:18px}.card img{width:100%;height:150px;object-fit:contain;background:#fff7fb;border-radius:15px}.card h3{margin:10px 0 5px}.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:12px 0 18px}.section-title h2{margin:0}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:13px;font-weight:800}.field input,.field textarea,.field select,input,textarea,select{width:100%;padding:12px;border:1px solid #e8d5e2;border-radius:12px;font:inherit;background:white;color:var(--ink)}textarea{min-height:75px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tabs button{border:1px solid var(--line);background:#fff;padding:9px 13px;border-radius:22px;font-weight:750;color:#7d2860;cursor:pointer}.tabs button.active{background:#ffe8f5;border-color:#edacd1}.status{padding:10px;border-radius:12px;background:#fff3f8;color:#8d225d;margin:10px 0}.small{font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}footer{text-align:center;background:#2d1930;color:#fbeaf4;padding:25px}.badge{font-size:11px;font-weight:900;padding:5px 9px;border-radius:20px;background:#fff0d9;color:#8b5a00}.list{display:grid;gap:10px}.item{border:1px solid var(--line);border-radius:15px;padding:13px;background:#fff}.item h4{margin:0 0 6px}.item p{margin:4px 0}.item .actions>*{flex:initial}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.navlinks{display:none}.brand{flex:1}.brand-name{font-size:22px}.wrap{padding:20px 13px}.art{min-height:190px;font-size:78px}}@media(max-width:460px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:11px}.card img{height:105px}.card h3{font-size:14px}.card p{font-size:12px}.btn{font-size:12px;padding:10px 12px}}
+.admin-view #register,.admin-view .navlinks a[href="#register"],.admin-view .hero a[href="#register"]{display:none!important}.guest-view main{padding-top:0}.guest-view #salons{padding-top:22px}.guest-view #salons .section-title p{display:none}.guest-view #salons .section-title{margin-top:0}.route-admin .legacy-home>*:not(#dashboard),.route-admin footer{display:none!important}.route-admin #dashboard{display:block!important;max-width:1180px;margin:28px auto;padding:24px}.route-admin #dashboard .section-title{align-items:center}
+.shop-site{max-width:1180px;margin:0 auto;padding:0 18px 40px;color:#251b24}.shop-nav{display:flex;gap:24px;justify-content:flex-end;padding:14px 0;border-bottom:1px solid #eadfe7}.shop-nav a{text-decoration:none;font-weight:800;color:inherit}
+.shop-hero{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;padding:52px 0 44px}.shop-hero-copy h1{font-size:clamp(38px,6vw,68px);line-height:1.02;margin:18px 0;color:#251b24}.shop-kicker{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#a16a87;font-weight:900}.shop-copy{color:#766b74;line-height:1.8}.shop-hero-photo{height:420px;border-radius:8px;overflow:hidden;background:#f7eaf1}.shop-hero-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.shop-call{display:inline-flex;margin-top:14px;padding:13px 25px;background:#b77c91;color:#fff!important;text-decoration:none;border-radius:2px;font-weight:900;letter-spacing:.08em}.shop-section{padding:48px 0;border-top:1px solid #eee5eb}.shop-section h2{font-size:clamp(28px,4vw,42px);margin:0 0 16px;color:#251b24}.shop-about{max-width:820px}.shop-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.shop-service{padding:20px;border:1px solid #eadfe7;background:#fff}.shop-service h3{margin:0 0 8px}.shop-price{font-weight:900;color:#a45d7c}.shop-testimonial{padding:24px;background:#fbf5f8;border-left:3px solid #b77c91;color:#766b74}.shop-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.shop-info-card{padding:24px;background:#fbf5f8}.shop-info-card h3{margin-top:0}.shop-contact-link{display:inline-block;margin:8px 10px 0 0;color:#9b5c79!important;font-weight:800}
+@media(max-width:760px){.shop-site{padding:0 14px 28px}.shop-nav{justify-content:center;gap:16px;flex-wrap:wrap}.shop-hero{grid-template-columns:1fr;padding:30px 0}.shop-hero-photo{height:300px;order:-1}.shop-service-grid,.shop-info-grid{grid-template-columns:1fr}.shop-section{padding:34px 0}.shop-hero-copy h1{font-size:42px}}
+
+/* Restored classic MY SALON public-home design */
+:root{--p:#b77c91;--v:#8e5f75;--g:#d7b2bf;--ink:#251b24;--muted:#766b74;--line:#eadfe7;--bg:#fff}
+body{background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.legacy-header{position:relative;background:#fff;border-bottom:1px solid #eee5eb;backdrop-filter:none}
+.legacy-nav{max-width:1180px;padding:18px 24px;gap:24px}
+.legacy-nav .brand-name{font-size:27px;letter-spacing:-.03em;background:none;color:#251b24}
+.legacy-nav .navlinks{gap:28px}
+.legacy-nav .navlinks a{font-size:14px;color:#443740}
+.legacy-home{max-width:1180px;margin:0 auto;padding:0 24px 45px}
+.legacy-hero{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding:55px 0 62px;min-height:510px}
+.legacy-hero-copy{padding:15px 0}
+.legacy-kicker{font-size:clamp(27px,4vw,43px);font-weight:500;line-height:1.15;margin:0;color:#251b24}
+.legacy-hero-copy h1{font-size:clamp(48px,7vw,82px);font-weight:600;line-height:1.02;margin:10px 0;color:#251b24}
+.legacy-subtitle{font-size:clamp(24px,3.4vw,39px);margin:0;color:#766b74;line-height:1.2}
+.legacy-call{display:inline-flex;margin-top:30px;padding:15px 34px;border:0;border-radius:2px;background:#b77c91;color:#fff;font-weight:800;letter-spacing:.12em;cursor:pointer}
+.legacy-hero-image{height:460px;overflow:hidden;background:#f7eaf1}
+.legacy-hero-image img{width:100%;height:100%;object-fit:cover;display:block}
+.legacy-section{padding:48px 0;border-top:1px solid #eee5eb}
+.legacy-section h2{font-size:clamp(28px,4vw,40px);font-weight:600;margin:0 0 18px;color:#251b24}
+.legacy-section p{font-size:16px;line-height:1.9;color:#766b74;margin:8px 0}
+.legacy-about{max-width:880px}
+.legacy-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:35px}
+.legacy-info-grid a{color:#9b5c79;text-decoration:none;font-weight:700}
+.legacy-testimonial{min-height:4px}
+@media(max-width:760px){.legacy-nav{padding:15px 14px}.legacy-nav .navlinks{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}.legacy-nav .navlinks a{font-size:12px}.legacy-home{padding:0 15px 30px}.legacy-hero{grid-template-columns:1fr;gap:22px;padding:28px 0 38px;min-height:0}.legacy-hero-image{height:300px;order:-1}.legacy-hero-copy h1{font-size:52px}.legacy-section{padding:34px 0}.legacy-info-grid{grid-template-columns:1fr;gap:20px}}
+.legacy-about-page-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:center}.legacy-about-page-grid img,.legacy-gallery img{width:100%;height:320px;object-fit:cover}.legacy-gallery{max-width:480px}.legacy-contact-page iframe{width:100%;height:360px;border:0;margin-top:22px}.legacy-about-page-grid h3{font-size:24px}.route-about #marketHome,.route-about #marketAbout,.route-about #legacyTestimonials,.route-about #marketVisit,.route-about #salons,.route-about #services,.route-about #register,.route-about #dashboard,.route-about #salonDetail{display:none!important}.route-services #marketHome,.route-services #legacyAboutPage,.route-services #marketAbout,.route-services #legacyTestimonials,.route-services #marketVisit,.route-services #salons,.route-services #register,.route-services #dashboard,.route-services #salonDetail{display:none!important}.route-contact #marketHome,.route-contact #legacyAboutPage,.route-contact #marketAbout,.route-contact #legacyTestimonials,.route-contact #salons,.route-contact #services,.route-contact #register,.route-contact #dashboard,.route-contact #salonDetail{display:none!important}.route-home #legacyAboutPage{display:none!important}@media(max-width:760px){.legacy-about-page-grid{grid-template-columns:1fr}.legacy-about-page-grid img{height:260px}}
+/* Correct page isolation: scope every section rule to the active route. */
+body.route-home #legacyAboutPage,
+body.route-home #legacyContactPage,
+body.route-home #marketVisit,
+body.route-home #services{display:none!important}
+body.route-about #marketHome,
+body.route-about #marketAbout,
+body.route-about #legacyTestimonials,
+body.route-about #legacyContactPage,
+body.route-about #marketVisit,
+body.route-about #salons,
+body.route-about #services,
+body.route-about #register,
+body.route-about #dashboard,
+body.route-about #salonDetail{display:none!important}
+body.route-services #marketHome,
+body.route-services #legacyAboutPage,
+body.route-services #marketAbout,
+body.route-services #legacyTestimonials,
+body.route-services #legacyContactPage,
+body.route-services #marketVisit,
+body.route-services #salons,
+body.route-services #register,
+body.route-services #dashboard,
+body.route-services #salonDetail{display:none!important}
+body.route-contact #marketHome,
+body.route-contact #legacyAboutPage,
+body.route-contact #marketAbout,
+body.route-contact #legacyTestimonials,
+body.route-contact #salons,
+body.route-contact #services,
+body.route-contact #register,
+body.route-contact #dashboard,
+body.route-contact #salonDetail{display:none!important}
+
+/* Full-screen original MY SALON hero from the supplied website image */
+.legacy-header{background:#050505;border-bottom:0}
+.legacy-nav{min-height:80px;padding:14px 6.1%;max-width:none}
+.legacy-nav .brand-name{border:2px solid #fff;padding:7px 10px;color:#fff;font-size:23px;letter-spacing:.06em}
+.legacy-nav .navlinks a{color:#fff;font-size:18px;font-weight:500}
+.legacy-home{max-width:none;padding:0}
+.legacy-hero{position:relative;display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 80px);height:calc(100svh - 80px);padding:30px 20px;overflow:hidden;background:#282725}
+.legacy-hero-image{position:absolute;inset:0;height:100%;width:100%;z-index:0;background-image:url('https://my-salon.vercel.app/images/image1.WebP'),radial-gradient(#747171,#757272);background-blend-mode:multiply;background-position:50%;background-size:cover}
+.legacy-hero-image img{display:none}
+.legacy-hero-overlay{position:absolute;inset:0;z-index:1;background:transparent;pointer-events:none}
+.legacy-hero-copy{position:relative;z-index:2;width:min(100%,760px);padding:20px;text-align:center;color:#fff}
+.legacy-hero-copy .legacy-kicker{display:none}
+.legacy-hero-copy h1{margin:0 0 46px;color:#fff;font-size:clamp(42px,5vw,58px);font-weight:500;letter-spacing:.48em;padding-left:.48em;line-height:1.2}
+.legacy-hero-copy .legacy-subtitle{color:#fff;font-size:clamp(17px,2vw,25px);font-weight:600;letter-spacing:.25em;line-height:1.25;text-transform:uppercase}
+.legacy-call{margin-top:clamp(60px,9vh,110px);padding:11px 12px;background:#d8e8ff;color:#111;border-radius:8px;font-size:18px;font-weight:500;letter-spacing:0}
+@media(max-width:760px){
+ .legacy-nav{min-height:70px;padding:12px 14px}
+ .legacy-nav .brand-name{font-size:18px}
+ .legacy-nav .navlinks{gap:10px}
+ .legacy-nav .navlinks a{font-size:11px}
+ .legacy-hero{height:calc(100svh - 70px);min-height:500px;padding:20px 12px}
+ .legacy-hero-image img{object-position:center center}
+ .legacy-hero-copy h1{font-size:clamp(30px,8vw,44px);letter-spacing:.32em;padding-left:.32em;margin-bottom:35px}
+ .legacy-hero-copy .legacy-subtitle{font-size:clamp(14px,3.5vw,19px);letter-spacing:.16em}
+ .legacy-call{margin-top:70px;font-size:16px}
+}
+
+/* Accessible responsive navigation for salon theme */
+.menu-toggle{display:none;border:1px solid #ffffff70;background:transparent;color:#fff;font-size:25px;line-height:1;padding:7px 11px;border-radius:4px;cursor:pointer}
+@media(max-width:760px){
+ .legacy-nav{position:relative;flex-wrap:wrap}
+ .menu-toggle{display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+ .legacy-nav .navlinks{display:none;position:absolute;top:100%;left:0;right:0;z-index:20;padding:14px;background:#080808;flex-direction:column;align-items:stretch;gap:0;border-top:1px solid #ffffff25}
+ .legacy-nav .navlinks.is-open{display:flex}
+ .legacy-nav .navlinks a{display:block;padding:12px 8px;font-size:15px;border-bottom:1px solid #ffffff20}
+ .legacy-nav .navlinks a:last-child{border-bottom:0}
+}
+
+/* MY SALON theme refinements: polished responsive sections without sample business details */
+.legacy-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.legacy-feature-grid article{padding:26px;border:1px solid #e9dce3;background:linear-gradient(145deg,#fff,#fbf4f7);min-height:185px}
+.legacy-feature-grid article span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#f2e2e9;color:#9b5c79;font-weight:900}
+.legacy-feature-grid h3{margin:18px 0 8px;font-size:19px;color:#30232b}
+.legacy-feature-grid p{margin:0;color:#766b74;line-height:1.7}
+.legacy-call{text-decoration:none}
+.legacy-hero-image{background-image:linear-gradient(rgba(20,16,19,.42),rgba(20,16,19,.42)),url('https://my-salon.vercel.app/images/image1.WebP')!important;background-position:center;background-size:cover;background-repeat:no-repeat}
+.legacy-hero-image img,.legacy-about-page-grid img,.legacy-gallery img{display:none!important}
+.legacy-about-page-grid{display:block;max-width:820px}
+.legacy-gallery{display:none}
+@media(max-width:760px){.legacy-feature-grid{grid-template-columns:1fr;gap:12px}.legacy-feature-grid article{min-height:0;padding:20px}}
+
+/* CALL US CTA motion and dedicated salon directory route */
+@keyframes callUsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+#callUsButton{animation:callUsFloat 1.7s ease-in-out infinite;will-change:transform}
+#callUsButton:hover{animation-play-state:paused;filter:brightness(1.08)}
+#callUsButton:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#callUsButton{animation:none}}
+body:not(.route-salons):not(.route-register):not(.route-admin) #salons{display:none!important}body.route-salons #marketHome,body.route-salons #legacyAboutPage,body.route-salons #marketAbout,body.route-salons #legacyTestimonials,body.route-salons #legacyContactPage,body.route-salons #marketVisit,body.route-salons #services,body.route-salons #register,body.route-salons #dashboard,body.route-salons #salonDetail{display:none!important}
+body.route-salons #salons{display:block!important;max-width:1200px;margin:0 auto;padding:42px 18px 60px}
+body.route-register .legacy-hero,body.route-register .legacy-section,body.route-register #salons,body.route-register #services,body.route-register #dashboard,body.route-register #salonDetail{display:none!important}
+body.route-register #register{display:block!important;max-width:900px;margin:0 auto;padding:42px 18px 60px}
+body.route-register #register .section-title{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+@media(max-width:760px){body.route-register #register{padding:28px 14px 42px}body.route-register #register .section-title{align-items:flex-start;flex-direction:column}}
+body.route-salons #salons .section-title h2{font-size:clamp(28px,4vw,40px)}
+body.route-salons #salons .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){body.route-salons #salons{padding:28px 14px 42px}body.route-salons #salons .grid{grid-template-columns:1fr}}
+
+/* Compact Google login inside the responsive menu */
+.legacy-nav #mainNav #login,.legacy-nav #mainNav #dashBtn{flex:0 0 auto;white-space:nowrap;font-size:12px;padding:8px 12px;min-height:32px;border-radius:3px}
+.legacy-nav #mainNav #login{background:#fff;color:#251b24;border:1px solid #b77c91}
+.legacy-nav #mainNav #dashBtn{background:#b77c91;color:#fff;border:1px solid #b77c91}
+@media(max-width:760px){.legacy-nav .navlinks.is-open{align-items:stretch}.legacy-nav #mainNav #login,.legacy-nav #mainNav #dashBtn{width:100%;justify-content:center;margin-top:8px;font-size:12px;padding:8px 10px;min-height:34px}}
+
+/* All header navigation stays inside the menu on desktop and mobile */
+.legacy-nav{position:relative}
+.legacy-nav .menu-toggle{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-width:42px;min-height:38px}.legacy-nav .menu-toggle{position:relative;z-index:1001;pointer-events:auto}.legacy-nav #mainNav.is-open{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.legacy-nav #mainNav{display:none;position:absolute;top:100%;right:6.1%;left:auto;z-index:30;width:min(280px,calc(100vw - 28px));padding:10px;background:#080808;border:1px solid #ffffff30;box-shadow:0 12px 28px #0003;flex-direction:column;align-items:stretch;gap:0}
+.legacy-nav #mainNav.is-open{display:flex}
+.legacy-nav #mainNav>a{display:block;padding:12px 10px;color:#fff;font-size:15px;border-bottom:1px solid #ffffff20}
+.legacy-nav #mainNav>a:last-of-type{border-bottom:1px solid #ffffff20}
+.legacy-nav #mainNav #login,.legacy-nav #mainNav #dashBtn{display:flex;width:100%;min-height:30px;margin:8px 0 0;padding:6px 9px;font-size:11px;line-height:1.2;border-radius:4px;justify-content:center;white-space:nowrap}
+.legacy-nav #mainNav #login{background:#fff;color:#251b24;border:1px solid #b77c91}
+.legacy-nav #mainNav #dashBtn{background:#b77c91;color:#fff;border:1px solid #b77c91}
+@media(max-width:760px){
+ .legacy-nav #mainNav{right:0;left:auto;width:min(280px,calc(100vw - 28px))}
+ .legacy-nav #mainNav>a{font-size:14px;padding:11px 9px}
+}
+
+/* MY SALON vibrant 3D colour system — presentation only, keeps existing routes and actions intact */
+:root{--p:#f02b91;--v:#7545e8;--g:#ffb52e;--ink:#24163b;--muted:#6e6482;--line:#eadcf8;--bg:#fff8fe;--salon-cyan:#26c6da;--salon-mint:#31d6a0}
+html{scroll-behavior:smooth}body{color:var(--ink);background:radial-gradient(ellipse at 8% 4%,#ffe0f1 0,transparent 32%),radial-gradient(ellipse at 92% 15%,#e5ddff 0,transparent 30%),linear-gradient(180deg,#fff8fe 0%,#fff 48%,#f5fbff 100%)}
+header,.legacy-header{background:linear-gradient(110deg,#30105f 0%,#7126a9 48%,#d62d91 100%);border:0;box-shadow:0 8px 24px #60218a30}.legacy-nav .brand-name{border:2px solid #fff;border-radius:12px;background:linear-gradient(135deg,#fff,#ffe2f3);color:#5c1a87;box-shadow:0 5px 0 #40145e,0 10px 22px #16062250}.legacy-nav .navlinks a{color:#fff;text-shadow:0 1px 3px #35104f}
+.menu-toggle{border:1px solid #ffffff90;background:linear-gradient(145deg,#ffffff35,#ffffff08);box-shadow:0 4px 0 #45136e;color:#fff}.legacy-nav #mainNav{background:linear-gradient(150deg,#42116e,#8e239f 60%,#d42a8b);border:1px solid #ffffff60;border-radius:18px;box-shadow:0 18px 40px #31104c60}.legacy-nav #mainNav>a{color:#fff}.legacy-nav #mainNav #login,.legacy-nav #mainNav #dashBtn{border-radius:11px;box-shadow:0 4px 0 #4c1769}
+.wrap,body.route-register #register,body.route-salons #salons{position:relative}.panel,.card,.item,.shop-service,.shop-info-card,.legacy-feature-grid article{border:1px solid #e7d7fa;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#fff8fd 55%,#f5f4ff 100%);box-shadow:0 12px 0 #e9d8f5,0 18px 35px #51207912;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}.card:hover,.item:hover,.shop-service:hover,.legacy-feature-grid article:hover{transform:translateY(-5px);border-color:#d9b8f8;box-shadow:0 15px 0 #e5d1f5,0 25px 42px #57217b20}
+.section-title h2,.legacy-section h2,.shop-section h2{background:linear-gradient(95deg,#6b2bd2,#e42c91 58%,#f39b1d);color:transparent;background-clip:text;-webkit-background-clip:text}.eyebrow,.legacy-feature-grid article span{background:linear-gradient(135deg,#ffe0f1,#e9e2ff);color:#7b229c;border:1px solid #f4bce0;box-shadow:0 3px 0 #e9c6f0}
+.btn,.legacy-call,.shop-call{background:linear-gradient(135deg,#f02b91 0%,#9b36dc 55%,#6546e8 100%);color:#fff!important;border:1px solid #ffffff70;border-radius:14px;box-shadow:0 5px 0 #5e208d,0 10px 20px #9c36dc30;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}.btn:hover,.legacy-call:hover,.shop-call:hover{transform:translateY(-2px);filter:saturate(1.15) brightness(1.04);box-shadow:0 7px 0 #5e208d,0 14px 24px #9c36dc35}.btn:active,.legacy-call:active,.shop-call:active{transform:translateY(3px);box-shadow:0 2px 0 #5e208d}.btn.alt{background:linear-gradient(135deg,#fff,#f7eaff);color:#7424a8!important;border:1px solid #e4c8f7;box-shadow:0 4px 0 #ddc2f0}
+.field input,.field textarea,.field select,input,textarea,select{border:1.5px solid #e3d4f1;border-radius:14px;background:linear-gradient(180deg,#fff,#fffaff);box-shadow:inset 0 2px 4px #54217a08;transition:border-color .15s,box-shadow .15s}.field input:focus,.field textarea:focus,.field select:focus,input:focus,textarea:focus,select:focus{outline:none;border-color:#b45ce5;box-shadow:0 0 0 4px #b45ce526,inset 0 2px 4px #54217a08}.field label{color:#5d287f}.field input[type=file]{padding:14px;background:linear-gradient(135deg,#fff0f8,#f2edff);border:2px dashed #d6a5ef}
+.tabs button{border-color:#e2d2f1;background:linear-gradient(145deg,#fff,#f8f1ff);color:#6b2b9c;box-shadow:0 3px 0 #e7d6f3}.tabs button.active{background:linear-gradient(135deg,#f8d9ee,#e5dcff);border-color:#cf8de9;color:#64218e;box-shadow:0 4px 0 #d5b2eb}.status{background:linear-gradient(135deg,#fff0f8,#f0eaff);color:#74249b;border:1px solid #e8c9f5;border-radius:15px}.badge{background:linear-gradient(135deg,#fff0c7,#ffe0f0);color:#9a4e14;border:1px solid #f4d08a}
+.legacy-home{background:transparent}.legacy-hero{background:linear-gradient(135deg,#32105b,#6725a4 45%,#d72a90)}.legacy-hero-image{background-image:linear-gradient(135deg,#39105f66,#d42c8b55),url('https://my-salon.vercel.app/images/image1.WebP')!important;filter:saturate(1.15)}.legacy-hero-copy h1{text-shadow:0 5px 22px #220b3c60}.legacy-call{border-radius:16px;padding:15px 26px;letter-spacing:.04em}.legacy-section{border-top:1px solid #eadcf8}.legacy-feature-grid article span{background:linear-gradient(135deg,#ffdeef,#e6ddff);color:#7825a8}
+body.route-register #register .panel{padding:clamp(18px,4vw,34px);border:1px solid #e4c8f7;border-radius:28px;background:linear-gradient(145deg,#fff,#fff5fb 45%,#f3f0ff);box-shadow:0 12px 0 #e6d1f4,0 25px 55px #64218a18}body.route-register #register .panel>h2{color:#7425ad}body.route-register #register .section-title p{color:#706080}#salonPhotoPreview{border:3px solid white;box-shadow:0 8px 25px #60218a30}
+body.route-salons #salons .section-title{padding:20px;border-radius:22px;background:linear-gradient(120deg,#ffe2f2,#eee5ff 55%,#fff0d3);border:1px solid #eed3f4}body.route-salons #salons .grid{gap:18px}body.route-salons #salons .card img{background:linear-gradient(135deg,#ffe6f3,#eae4ff);border:1px solid #f0d9f5}
+.shop-site{color:#2c1a42}.shop-nav{border-bottom:1px solid #e6d5f5}.shop-hero-photo{border-radius:26px;background:linear-gradient(135deg,#ffe0f0,#e4dcff);box-shadow:0 12px 0 #e4d1f2,0 25px 45px #50217b18}.shop-hero-copy h1{color:#4b1e77}.shop-kicker{color:#a62c9e}.shop-call{border-radius:14px;letter-spacing:.02em}.shop-section{border-top:1px solid #eadcf8}.shop-testimonial{border-left:4px solid #d52c93;border-radius:0 18px 18px 0;background:linear-gradient(135deg,#fff0f8,#f0eaff)}.shop-info-card{background:linear-gradient(145deg,#fff,#fff2fa 60%,#f0edff)}.shop-contact-link{color:#8428b8!important}
+footer{background:linear-gradient(110deg,#2c0c50,#63229a 50%,#b82382);color:#fff;box-shadow:0 -8px 25px #5d1e8a12}footer a{color:#ffe0f2}
+@media(max-width:760px){.legacy-nav .brand-name{box-shadow:0 3px 0 #40145e}.legacy-nav #mainNav{border-radius:0 0 18px 18px}.legacy-hero{background:linear-gradient(145deg,#32105b,#7524a7 52%,#d72a90)}body.route-register #register .panel{border-radius:22px}.card:hover,.item:hover,.shop-service:hover,.legacy-feature-grid article:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+\n/* Small always-visible Home shortcut on every route */\n.global-home-link{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-left:2px;padding:6px 10px;border:1px solid #e8c8f4;border-radius:999px;background:linear-gradient(135deg,#fff0f8,#eee6ff);color:#7028a7!important;font-size:12px;font-weight:850;line-height:1;white-space:nowrap;box-shadow:0 2px 0 #dfc2ef;text-decoration:none}.global-home-link:hover{transform:translateY(-1px);box-shadow:0 3px 0 #dfc2ef}\n@media(max-width:760px){.global-home-link{padding:5px 8px;font-size:11px;margin-left:0}.legacy-nav{gap:8px}.legacy-nav .brand-name{font-size:20px}}\n
+/* MY SALON premium salon-directory finish — visually aligned with the home page */
+body.route-salons{min-height:100vh;display:flex;flex-direction:column;background:#faf7f5;color:#2b1838}
+body.route-salons header{background:linear-gradient(110deg,#30105f 0%,#7126a9 48%,#d62d91 100%);box-shadow:0 7px 22px #35104b20}
+body.route-salons .legacy-nav{max-width:1200px;width:100%;padding:14px 24px;min-height:80px}
+body.route-salons .legacy-nav .brand-name{border:2px solid #fff;border-radius:12px;background:linear-gradient(135deg,#fff,#ffe2f3);color:#5c1a87;box-shadow:0 4px 0 #40145e,0 8px 18px #16062230}
+body.route-salons .legacy-nav #homeShortcut{color:#fff!important;text-shadow:0 1px 3px #35104f;font-weight:800}
+body.route-salons #salons{flex:1;width:min(100%,1200px);padding:42px 24px 54px;background:transparent}
+body.route-salons #salons>.row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(170px,.65fr);gap:14px;align-items:center;padding:22px;background:linear-gradient(145deg,#fff 0%,#fff9fc 60%,#f5f1ff 100%);border:1px solid #eadcf2;border-radius:22px;box-shadow:0 5px 0 #eadcf2,0 18px 38px #3b17500d}
+body.route-salons #salons #search{min-height:54px;padding:0 18px;border:1px solid #e4d6e9;border-radius:13px;background:#fff;color:#2b1838;font-size:16px;box-shadow:inset 0 2px 5px #32104408}
+body.route-salons #salons #search:focus{border-color:#a45ac1;box-shadow:0 0 0 4px #a45ac122}
+body.route-salons #salons #searchBtn{min-height:54px;border-radius:13px;background:linear-gradient(120deg,#6c278f,#a52c91 58%,#d32d91);box-shadow:0 4px 0 #55206e,0 9px 18px #74228e20;font-size:15px}
+body.route-salons #salons #salonList{margin-top:24px!important;gap:20px}
+body.route-salons #salons #salonList>.muted{grid-column:1/-1;margin:8px 0;padding:22px 24px;border:1px solid #eadcf2;border-radius:16px;background:#fff;color:#74677a;font-size:16px;box-shadow:0 5px 18px #32104408}
+body.route-salons #salons .card{border:1px solid #eadcf2;border-radius:20px;background:#fff;box-shadow:0 5px 0 #eadcf2,0 15px 30px #3210440d}
+body.route-salons #salons .card img,body.route-salons #salons .card .art{border-radius:14px;background:linear-gradient(135deg,#fff0f7,#f1eaff)}
+body.route-salons footer{margin-top:auto;background:linear-gradient(110deg,#30105f 0%,#7126a9 48%,#b82382 100%);box-shadow:0 -5px 20px #35104b12}
+@media(max-width:760px){
+ body.route-salons .legacy-nav{min-height:70px;padding:12px 14px}
+ body.route-salons #salons{padding:26px 14px 38px}
+ body.route-salons #salons>.row{grid-template-columns:1fr;padding:15px;gap:12px;border-radius:18px}
+ body.route-salons #salons #search,body.route-salons #salons #searchBtn{min-height:49px}
+ body.route-salons #salons #salonList{gap:14px}
+}
+
+
+/* Directory polish correction: target the actual Home link and align layout with home branding */
+body.route-salons{background:#fff!important;color:#251b24!important;min-height:100vh}
+body.route-salons .legacy-header{background:linear-gradient(110deg,#30105f 0%,#7126a9 48%,#d62d91 100%)!important;border:0!important;box-shadow:0 8px 24px #60218a30!important}
+body.route-salons .legacy-nav .global-home-link{color:#fff!important;border-color:#ffffff80!important;background:#ffffff18!important;box-shadow:0 3px 0 #40145e!important}
+body.route-salons .legacy-nav .brand-name{background:linear-gradient(135deg,#fff,#ffe2f3)!important;color:#5c1a87!important;border:2px solid #fff!important;box-shadow:0 4px 0 #40145e,0 9px 18px #16062230!important}
+body.route-salons .legacy-home{width:100%;max-width:none;min-height:calc(100vh - 150px);margin:0;padding:0 20px 42px;background:radial-gradient(ellipse at 12% 10%,#fff0f7 0,transparent 36%),radial-gradient(ellipse at 90% 14%,#f0eaff 0,transparent 34%),linear-gradient(180deg,#fff 0%,#fff 100%)!important}
+body.route-salons #salons{width:min(100%,1120px)!important;max-width:1120px!important;margin:0 auto!important;padding:48px 20px 64px!important}
+body.route-salons #salons>.row{display:grid!important;grid-template-columns:minmax(0,1fr) 190px!important;gap:14px!important;align-items:center!important;padding:22px!important;border:1px solid #eadcf2!important;border-radius:22px!important;background:linear-gradient(135deg,#fff 0%,#fff8fc 58%,#f5f1ff 100%)!important;box-shadow:0 5px 0 #eadcf2,0 18px 38px #35104b12!important}
+body.route-salons #salons #search{width:100%!important;min-height:54px!important;padding:0 18px!important;border:1px solid #e5d8e9!important;border-radius:13px!important;background:#fff!important;color:#251b24!important;font-size:16px!important;box-shadow:inset 0 2px 5px #32104408!important}
+body.route-salons #salons #searchBtn{width:100%!important;min-height:54px!important;border:1px solid #ffffff70!important;border-radius:13px!important;background:linear-gradient(120deg,#6c278f,#a52c91 58%,#d32d91)!important;color:#fff!important;box-shadow:0 5px 0 #55206e,0 10px 20px #74228e25!important;font-weight:800!important}
+body.route-salons #salons #salonList{margin-top:26px!important;gap:20px!important}
+body.route-salons #salons #salonList>.muted{grid-column:1/-1!important;margin:8px 0!important;padding:24px!important;border:1px solid #eadcf2!important;border-radius:16px!important;background:#fff!important;color:#766b74!important;font-size:16px!important;box-shadow:0 8px 24px #3210440a!important}
+body.route-salons #salons .card{border:1px solid #eadcf2!important;border-radius:20px!important;background:#fff!important;box-shadow:0 5px 0 #eadcf2,0 16px 32px #32104412!important}
+body.route-salons footer{background:linear-gradient(110deg,#30105f 0%,#7126a9 48%,#b82382 100%)!important;color:#fff!important}
+@media(max-width:760px){body.route-salons .legacy-home{padding:0 0 28px!important}body.route-salons #salons{padding:28px 14px 42px!important}body.route-salons #salons>.row{grid-template-columns:1fr!important;padding:15px!important;gap:12px!important}body.route-salons #salons #search,body.route-salons #salons #searchBtn{min-height:50px!important}body.route-salons #salons #salonList{gap:14px!important}}
+
+
+/* Footer navigation and standalone privacy page */
+.privacy-policy-page{display:none}
+.site-footer{padding:24px 18px 20px;text-align:center}
+.site-footer .footer-links{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap;margin:0 auto 14px}
+.site-footer .footer-links a{color:#fff!important;text-decoration:none;font-weight:750;font-size:15px}
+.site-footer .footer-links a:hover{text-decoration:underline}
+.site-footer .footer-credit{color:#fff;font-size:14px}
+body.route-privacy #marketHome,body.route-privacy #legacyAboutPage,body.route-privacy #marketAbout,body.route-privacy #legacyTestimonials,body.route-privacy #legacyContactPage,body.route-privacy #marketVisit,body.route-privacy #salons,body.route-privacy #services,body.route-privacy #register,body.route-privacy #dashboard,body.route-privacy #salonDetail{display:none!important}
+body.route-privacy #privacyPolicyPage{display:block!important;width:min(100% - 32px,980px);margin:42px auto 64px}
+body.route-privacy .privacy-policy-page .panel{padding:clamp(22px,4vw,42px);border:1px solid #eadcf2;border-radius:22px;background:#fff;box-shadow:0 8px 30px #35104b12}
+body.route-privacy .privacy-policy-page h1{color:#64228c;margin-top:0}
+body.route-privacy .privacy-policy-page h2{margin-top:26px;color:#7c2b91;font-size:19px}
+@media(max-width:760px){.site-footer .footer-links{gap:12px 18px}.site-footer .footer-links a{font-size:14px}}
+
+/* Footer link navigation: activate one public page at a time */
+body.route-home #salons,body.route-home #register,body.route-home #dashboard,body.route-home #salonDetail{display:none!important}
+body.route-about #register,body.route-about #dashboard,body.route-about #salonDetail{display:none!important}
+body.route-services #register,body.route-services #dashboard,body.route-services #salonDetail{display:none!important}
+body.route-services #services{display:block!important;visibility:visible!important;opacity:1!important}
+body.route-contact #register,body.route-contact #dashboard,body.route-contact #salonDetail{display:none!important}
+
+/* Whole-site language selector */
+.language-switcher{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto}
+.language-switcher label{color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+.language-switcher select{width:auto;min-width:112px;max-width:145px;padding:8px 26px 8px 10px;border:1px solid #ffffff70;border-radius:6px;background:#171317;color:#fff;font:700 12px Arial,sans-serif;cursor:pointer}
+#google_translate_element{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+.goog-te-banner-frame,.skiptranslate iframe{display:none!important}
+body{top:0!important}
+.goog-logo-link,.goog-te-gadget span{display:none!important}
+.goog-te-gadget{font-size:0!important}
+@media(max-width:760px){.language-switcher{margin-left:auto;margin-right:8px}.language-switcher label{font-size:11px}.language-switcher select{min-width:98px;max-width:110px;padding:7px 5px;font-size:11px}}
+
+/* Consistent sky-blue header and footer across every MY SALON page */
+:root{--salon-sky:#87ceeb;--salon-sky-dark:#16445a}
+header.legacy-header{background:var(--salon-sky)!important;border-bottom:1px solid #68b6d5!important;box-shadow:0 3px 14px #16445a18!important}
+.legacy-nav .brand-name{color:#123b52!important;border-color:#fff!important;background:#fff!important;border-radius:8px}
+.legacy-nav .navlinks a,.legacy-nav .global-home-link{color:#123b52!important}
+.legacy-nav .menu-toggle{color:#123b52!important;border-color:#ffffff!important;background:#ffffff55!important}
+.legacy-nav #mainNav{background:#75c5e5!important;border-color:#4da9ce!important}
+.legacy-nav #mainNav>a{color:#123b52!important;border-bottom-color:#ffffff80!important}
+.legacy-nav #mainNav #login{background:#fff!important;color:#123b52!important;border-color:#fff!important}
+.legacy-nav #mainNav #dashBtn{background:#176b91!important;color:#fff!important;border-color:#176b91!important}
+.language-switcher label{color:#123b52!important}
+.language-switcher select{background:#fff!important;color:#123b52!important;border-color:#ffffff!important}
+footer.site-footer{display:block!important;background:var(--salon-sky)!important;color:#123b52!important;border-top:1px solid #68b6d5!important;padding:24px 18px!important}
+.site-footer a,.site-footer .footer-credit{color:#123b52!important}
+.route-admin{background:#f4fbff!important}
+.route-admin #dashboard{min-height:calc(100vh - 210px);padding:28px 18px!important}
+.route-admin .admin-login-panel{max-width:620px;margin:18px auto;border:1px solid #9bd7ed;border-radius:18px;box-shadow:0 12px 30px #16445a12}
+.route-admin .admin-login-panel h3{color:#164f6b}
+.route-admin .admin-login-panel .btn{background:#176b91;color:#fff}
+@media(max-width:760px){.legacy-nav .global-home-link{font-size:12px}.language-switcher{margin-left:8px}}
+
+/* Keep the top header at the top and the sky-blue footer at the bottom, never adjacent. */
+html,body{min-height:100%;}
+body{min-height:100vh;display:flex;flex-direction:column;}
+body>header.legacy-header{flex:0 0 auto;width:100%;}
+body>main.legacy-home{flex:1 0 auto;width:100%;}
+body>footer.site-footer{flex:0 0 auto;width:100%;margin-top:auto;position:relative;clear:both;}
+body.route-admin>main.legacy-home{min-height:calc(100vh - 150px);}
+body.route-admin #dashboard{min-height:0!important;margin:28px auto 36px!important;}
+@media(max-width:760px){body.route-admin>main.legacy-home{min-height:calc(100vh - 135px);}}
+
+/* Floating back-to-top arrow on every page; hidden until the visitor scrolls down. */
+#scrollToTopButton{position:fixed;right:20px;bottom:22px;z-index:9999;width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;background:#176b91;color:#fff;font-size:26px;font-weight:800;line-height:1;box-shadow:0 6px 20px #123b5240;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease,visibility .2s ease}
+#scrollToTopButton.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+#scrollToTopButton:hover{background:#105675;transform:translateY(-3px)}
+#scrollToTopButton:focus-visible{outline:3px solid #87ceeb;outline-offset:4px}
+@media(max-width:600px){#scrollToTopButton{right:14px;bottom:16px;width:44px;height:44px;font-size:24px}}
+@media(prefers-reduced-motion:reduce){#scrollToTopButton{transition:none}}
