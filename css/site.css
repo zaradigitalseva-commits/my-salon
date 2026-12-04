@@ -299,3 +299,6 @@ body.route-admin #dashboard{min-height:0!important;margin:28px auto 36px!importa
 
 /* Keep the dashboard accessible on public routes when the signed-in user opens it. */
 body.dashboard-open #dashboard{display:block!important}
+
+/* Approved salon owners should see their owner dashboard, not the registration form. */
+body.owner-dashboard-view #register{display:none!important}
