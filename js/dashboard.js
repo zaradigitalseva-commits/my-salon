@@ -1,5 +1,5 @@
 function tabButtons(tabs){return '<div class="tabs">'+tabs.map(t=>'<button class="'+(dashTab===t[0]?'active':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>').join("")+'</div><div id="tabContent"></div>'}
-window.setTab=t=>{dashTab=t;showDashboard()};
+window.setTab=t=>{if(window._ownerServiceUnsubscribe){window._ownerServiceUnsubscribe();window._ownerServiceUnsubscribe=null}dashTab=t;showDashboard()};
 async function showDashboard(){if(!user)return;document.body.classList.add("dashboard-open");$("dashboard").classList.remove("hidden");$("dashboard").scrollIntoView({behavior:"smooth"});$("dashTitle").textContent=role==="admin"?"Super Admin Dashboard":role==="owner"?"Shop Owner Dashboard":"Customer Dashboard";$("roleTag").textContent=String(role||"customer").toUpperCase();$("dashIntro").textContent=role==="admin"?"Super Admin · "+user.email:role==="pending-owner"?"Registration status: "+(mySalon.status||"PENDING_PAYMENT"):"नमस्ते "+(user.displayName||user.email);if(role==="admin")return adminDashboard();if(role==="owner")return ownerDashboard();if(role==="pending-owner")return pendingOwnerDashboard();return customerDashboard()}
 async function adminDashboard(){
  if(window._adminSalonUnsubscribe){window._adminSalonUnsubscribe();window._adminSalonUnsubscribe=null;}
