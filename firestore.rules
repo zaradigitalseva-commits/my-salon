@@ -111,7 +111,7 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.resource.data.keys().hasOnly([
           'name', 'ownerName', 'phone', 'area', 'city', 'state',
-          'imageUrl', 'address', 'ownerUid', 'status', 'paymentStatus',
+          'imageUrl', 'logoUrl', 'address', 'ownerUid', 'status', 'paymentStatus',
           'planFee', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.keys().hasAll([
@@ -144,6 +144,15 @@ service cloud.firestore {
           || (
             request.resource.data.imageUrl.size() <= 140000
             && request.resource.data.imageUrl.matches('^data:image/webp;base64,[A-Za-z0-9+/]+={0,2}$')
+          )
+        )
+        && request.resource.data.logoUrl is string
+        && (
+          request.resource.data.logoUrl == ''
+          || request.resource.data.logoUrl.matches('^https://.+')
+          || (
+            request.resource.data.logoUrl.size() <= 70000
+            && request.resource.data.logoUrl.matches('^data:image/webp;base64,[A-Za-z0-9+/]+={0,2}$')
           )
         )
         && request.resource.data.address is string
