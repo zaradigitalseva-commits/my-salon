@@ -305,3 +305,37 @@ body.owner-dashboard-view #register{display:none!important}
 
 /* Approved owners already have a salon: hide the new-registration menu link. */
 body.owner-dashboard-view #mainNav a[href="/register"],body.owner-dashboard-view a[href="/register"]{display:none!important}
+
+
+/* Owner services: one dedicated photo card per service, up to ten entries. */
+.owner-service-editor{padding:24px;margin-bottom:24px}
+.owner-service-heading,.owner-service-list-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.owner-service-heading h3,.owner-service-list-heading h3{margin:8px 0;font-size:clamp(21px,3vw,28px);color:#4b1e77}
+.owner-service-count{flex:0 0 auto;padding:9px 15px;border-radius:999px;background:linear-gradient(135deg,#fce5f4,#e9e3ff);color:#7627a0;font-weight:900}
+.owner-service-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.owner-service-form .field{min-width:0}
+.owner-service-form .field:nth-child(3),.owner-service-form .field:nth-child(4),.owner-service-form .actions,.owner-service-form #svcStatus{grid-column:1/-1}
+.owner-service-list-wrap{margin-top:22px}
+.owner-service-list-heading{margin-bottom:14px}
+.owner-service-list-heading h3{margin:0}
+.owner-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.owner-service-card{min-width:0;overflow:hidden;border:1px solid #e7d7fa;border-radius:20px;background:linear-gradient(145deg,#fff,#fff8fd 58%,#f5f2ff);box-shadow:0 8px 22px #51207912}
+.owner-service-image{position:relative;aspect-ratio:16/9;background:#f1e5f2;overflow:hidden}
+.owner-service-image img{display:block;width:100%;height:100%;object-fit:cover}
+.owner-service-number{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:#fff;color:#6b2bd2;font-size:12px;font-weight:900;box-shadow:0 2px 10px #0002}
+.owner-service-card-body{padding:16px}
+.owner-service-card-body h4{margin:0 0 8px;color:#4b1e77;font-size:18px}
+.owner-service-price{display:block;color:#a62c9e;font-size:18px;margin-bottom:8px}
+.owner-service-card-body p{color:#766b74;line-height:1.6;min-height:24px;overflow-wrap:anywhere}
+.owner-service-card-body .actions{display:flex;gap:8px;flex-wrap:wrap}
+.owner-service-no-image{display:grid;place-items:center;height:100%;color:#766b74}
+.owner-service-empty{grid-column:1/-1;padding:28px;text-align:center;border:1px dashed #d8b9e8;border-radius:18px;background:#fff9fd}
+.shop-service-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.shop-service{min-width:0;overflow:hidden;padding:0 0 20px}
+.shop-service>img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:0!important;margin:0 0 16px!important}
+.shop-service>h3,.shop-service>.shop-copy,.shop-service>.shop-price,.shop-service>button{margin-left:18px;margin-right:18px}
+.shop-service>h3{font-size:19px;color:#4b1e77}
+.shop-service>.shop-copy{min-height:48px}
+.shop-service>.shop-price{font-size:20px}
+@media(max-width:900px){.owner-service-grid,.shop-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.owner-service-editor{padding:17px}.owner-service-form{grid-template-columns:1fr}.owner-service-form .field,.owner-service-form .actions,.owner-service-form #svcStatus{grid-column:1}.owner-service-heading{align-items:flex-start}.owner-service-grid,.shop-service-grid{grid-template-columns:1fr}.owner-service-list-heading{align-items:flex-start;flex-direction:column}}
