@@ -1,0 +1,81 @@
+function salonCard(x){const d=x.data(),imageUrl=safeImageUrl(d.imageUrl)?esc(d.imageUrl):"";return '<article class="card" role="button" tabindex="0" aria-label="Open '+esc(d.name)+' salon page" style="cursor:pointer" onclick="openSalon(&quot;'+x.id+'&quot;)" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();openSalon(&quot;'+x.id+'&quot;)}">'+(imageUrl?'<img src="'+imageUrl+'" alt="Salon photo" loading="lazy" decoding="async">':'<div class="art" style="min-height:105px;font-size:45px">💇‍♀️</div>')+'<h3>'+esc(d.name)+'</h3><p class="muted">'+esc([d.area,d.city,d.state].filter(Boolean).join(", "))+'</p><span class="badge">LIVE</span><p class="muted small" style="margin-top:10px">पूरी जानकारी देखने के लिए क्लिक करें →</p></article>'}
+async function loadSalons(){
+ try{
+  const snap=await db.collection("publicSalons").get();
+  const q=$("search").value.trim().toLowerCase();
+  const matches=x=>!q||["name","area","city","state","address"].some(k=>String(x.data()[k]||"").toLowerCase().includes(q));
+  const docs=snap.docs.filter(x=>isLive(x.data())&&matches(x));
+  docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));
+  const emptyHtml=q
+   ?'<p class="muted" style="grid-column:1/-1">“'+esc(q)+'” से कोई LIVE salon नहीं मिला। नाम, area, city या address जाँचें।</p>'
+   :'<p class="muted" style="grid-column:1/-1">अभी कोई LIVE salon उपलब्ध नहीं है। नए salons Admin की मंज़ूरी के बाद यहाँ दिखाई देंगे।</p>';
+  $("salonList").innerHTML=docs.map(x=>salonCard(x)).join("")||emptyHtml;
+ }catch(e){
+  console.error(e);
+  $("salonList").textContent="Salon list लोड नहीं हुई। Firestore Rules या इंटरनेट कनेक्शन जाँचें।";
+ }
+}
+window.openSalon=async id=>{
+ const d=await db.collection("publicSalons").doc(id).get();
+ if(!d.exists||!isLive(d.data()))return;
+ selectedSalon={id,...d.data()};
+ $("brandName").textContent=selectedSalon.name;
+ $("brandLink").setAttribute("aria-label",selectedSalon.name+" home");
+ document.title=selectedSalon.name+" | MY SALON";
+ $("salons").classList.add("hidden");
+ $("salonDetail").hidden=false;
+ $("mainNav").querySelectorAll("a").forEach(a=>a.remove());$("mainNav").insertAdjacentHTML("afterbegin", '<a href="#shopHome">Home</a><a href="#shopAbout">About</a><a href="#shopServices">Services</a><a href="#shopContact">Contact</a>');
+ const s=await db.collection("salonServices").where("salonId","==",id).where("active","==",true).limit(80).get();
+ services=s.docs.map(x=>({id:x.id,...x.data()}));
+ const offers=await db.collection("salonOffers").where("salonId","==",id).where("active","==",true).limit(30).get();
+ const image=safeImageUrl(selectedSalon.imageUrl)||"https://my-salon.vercel.app/images/image2.WebP";
+ const phone=String(selectedSalon.phone||selectedSalon.whatsapp||"").replace(/\D/g,"");
+ const phoneHref=phone?"tel:"+phone:"#shopContact";
+ const address=[selectedSalon.address,selectedSalon.area,selectedSalon.city,selectedSalon.state].filter(Boolean).join(", ");
+ const hours=selectedSalon.openingHours||"Monday to Saturday - 9am to 6pm\nSunday - Closed";
+ const facebook=safeImageUrl(selectedSalon.facebookUrl);
+ $("detailBody").innerHTML=
+ '<div class="shop-site">'+
+ '<div class="shop-nav"><a href="#shopHome">Home</a><a href="#shopAbout">About</a><a href="#shopServices">Services</a><a href="#shopContact">Contact</a></div>'+
+ '<section class="shop-hero" id="shopHome"><div class="shop-hero-copy"><span class="shop-kicker">Beauty, Cosmetics and Personal Care</span><h1>'+esc(selectedSalon.name)+'</h1><p class="shop-copy">'+esc(selectedSalon.tagline||"Beauty, Cosmetics and Personal Care")+'</p><a class="shop-call" href="'+esc(phoneHref)+'">CALL US</a></div><div class="shop-hero-photo"><img src="'+esc(image)+'" alt="'+esc(selectedSalon.name)+' salon" onerror="this.onerror=null;this.src=\'https://my-salon.vercel.app/images/image2.WebP\'"></div></section>'+
+ '<section class="shop-section shop-about" id="shopAbout"><h2>Our success secret</h2><p class="shop-copy">'+esc(selectedSalon.description||"We hold the belief that each individual deserves to possess luscious and healthy hair, which is why we have created a variety of hair care services that cater to the distinct requirements and preferences of every client. Our proficient team of stylists are committed to providing top-notch care and attention, ensuring that you receive the finest quality service.")+'</p></section>'+
+ '<section class="shop-section" id="shopServices"><h2>Our Services</h2><div class="shop-service-grid">'+(services.map(x=>'<article class="shop-service"><h3>'+esc(x.name)+'</h3><p class="shop-copy">'+esc(x.description||"Professional salon care")+'</p><p class="shop-price">'+money(x.price)+'</p><button class="btn" onclick="bookService(\''+x.id+'\')">Book Appointment</button></article>').join("")||'<p class="shop-copy">Services will be updated by this salon.</p>')+'</div>'+
+ (offers.size?'<h2 style="margin-top:34px">Special Offers</h2><div class="shop-service-grid">'+offers.docs.map(x=>'<article class="shop-service"><h3>'+esc(x.data().title)+'</h3><p class="shop-copy">'+esc(x.data().details||"")+'</p></article>').join("")+'</div>':"")+'</section>'+
+ '<section class="shop-section"><h2>Testimonials</h2><div class="shop-testimonial">We value every customer and every visit. Customer feedback will be shared here as this salon collects reviews.</div></section>'+
+ '<section class="shop-section" id="shopVisit"><h2>Visit Us Today / हमारे सैलून तक आएँ</h2><div style="width:100%;height:320px;border-radius:16px;overflow:hidden;margin:14px 0"><iframe title="Salon location map" width="100%" height="100%" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q='+encodeURIComponent(address||[selectedSalon.area,selectedSalon.city,selectedSalon.state,"India"].filter(Boolean).join(", "))+'&output=embed"></iframe></div><a class="btn" style="display:inline-block" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address||[selectedSalon.area,selectedSalon.city,selectedSalon.state,"India"].filter(Boolean).join(", "))+'" target="_blank" rel="noopener">📍 Get Directions / रास्ता देखें</a><div class="shop-info-grid"><div class="shop-info-card"><h3>Opening Hours</h3><p class="shop-copy">'+esc(hours).replace(/\n/g,"<br>")+'</p></div><div class="shop-info-card" id="shopContact"><h3>Get In Touch</h3><p class="shop-copy">'+esc(address||"Contact the salon for its address")+'</p>'+(phone?'<a class="shop-contact-link" href="tel:'+esc(phone)+'">'+esc(selectedSalon.phone||selectedSalon.whatsapp)+'</a>':"")+(selectedSalon.whatsapp?'<a class="shop-contact-link" href="https://wa.me/'+esc(phone)+'" target="_blank" rel="noopener">WhatsApp</a>':"")+(facebook?'<a class="shop-contact-link" href="'+esc(facebook)+'" target="_blank" rel="noopener">Facebook</a>':"")+'</div></div></section>'+
+ '</div>';
+ $("detailBody").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function returnToMarketplace(){$("salonDetail").hidden=true;$("salons").classList.remove("hidden");$("brandName").textContent="MY SALON";$("brandLink").setAttribute("aria-label","MY SALON home");$("mainNav").querySelectorAll("a").forEach(a=>a.remove());$("mainNav").insertAdjacentHTML("afterbegin", '<a href="#salons">Salons</a><a href="#services">Services</a><a href="#register">Register</a>');document.title="MY SALON | Beauty • Style • Care";window.scrollTo({top:0,behavior:"smooth"})}$("backSalons").onclick=returnToMarketplace;$("brandLink").onclick=e=>{e.preventDefault();returnToMarketplace()};
+window.bookService=async serviceId=>{
+ if(!user)return alert("Appointment के लिए पहले Google Login करें।");
+ const service=services.find(x=>x.id===serviceId);
+ if(!service||service.active!==true)return alert("यह service अभी उपलब्ध नहीं है।");
+ if(!selectedSalon||!isLive(selectedSalon))return alert("यह salon अभी booking के लिए उपलब्ध नहीं है।");
+ const date=prompt("Appointment date और time लिखें (जैसे 20/11/2026 5:00 PM)");
+ if(!date)return;
+ const dateText=date.trim();
+ if(dateText.length<5||dateText.length>80)return alert("Date और time 5 से 80 अक्षरों में लिखें।");
+ const phone=prompt("अपना 10 अंकों का मोबाइल नंबर");
+ if(!phone||!/^\d{10}$/.test(phone.trim()))return alert("सही 10 अंकों का मोबाइल नंबर डालें।");
+ try{
+  const ref=await db.collection("appointments").add({
+   salonId:selectedSalon.id,salonName:selectedSalon.name,serviceId:service.id,
+   serviceName:service.name,price:service.price,customerUid:user.uid,
+   customerName:user.displayName||"",customerPhone:phone.trim(),
+   dateText,status:"PENDING",createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  const msg=encodeURIComponent("MY SALON appointment request\n"+selectedSalon.name+"\n"+service.name+" · "+money(service.price)+"\nDate: "+dateText+"\nCustomer: "+(user.displayName||"")+"\nBooking ID: "+ref.id);
+  const wa=String(selectedSalon.whatsapp||"").replace(/\D/g,"");
+  const waNumber=wa.length===10?"91"+wa:wa;
+  if(waNumber.length>=10&&waNumber.length<=15)window.open("https://wa.me/"+waNumber+"?text="+msg,"_blank","noopener");
+  alert("Appointment request भेज दी गई। Salon confirmation का इंतज़ार करें।");
+ }catch(err){alert("Booking नहीं हुई: "+err.message)}
+};
+let salonSearchTimer=null,lastSalonSearch="";
+function runSalonSearch(){const value=$("search").value.trim();if(value===lastSalonSearch)return;lastSalonSearch=value;loadSalons();}
+$("search").addEventListener("input",()=>{
+ clearTimeout(salonSearchTimer);
+ salonSearchTimer=setTimeout(runSalonSearch,180);
+});
+$("search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(salonSearchTimer);runSalonSearch()}});
