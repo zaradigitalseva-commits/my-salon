@@ -2,6 +2,7 @@ function tabButtons(tabs){return '<div class="tabs">'+tabs.map(t=>'<button class
 window.setTab=t=>{dashTab=t;showDashboard()};
 async function showDashboard(){if(!user)return; $("dashboard").classList.remove("hidden");$("dashboard").scrollIntoView({behavior:"smooth"});$("dashTitle").textContent=role==="admin"?"Super Admin Dashboard":role==="owner"?"Shop Owner Dashboard":"Customer Dashboard";$("roleTag").textContent=String(role||"customer").toUpperCase();$("dashIntro").textContent=role==="admin"?"Super Admin · "+user.email:role==="pending-owner"?"Registration status: "+(mySalon.status||"PENDING_PAYMENT"):"नमस्ते "+(user.displayName||user.email);if(role==="admin")return adminDashboard();if(role==="owner")return ownerDashboard();if(role==="pending-owner")return pendingOwnerDashboard();return customerDashboard()}
 async function adminDashboard(){
+ if(window._adminSalonUnsubscribe){window._adminSalonUnsubscribe();window._adminSalonUnsubscribe=null;}
  const tabs=[["overview","Overview"],["registrations","Owner Registrations"],["payments","Payment Verification"],["all","All Salons"],["live","LIVE Salons"],["inactive","Rejected / Suspended"],["settings","Payment Settings"]];
  $("dashBody").innerHTML=tabButtons(tabs);
  const c=$("tabContent");
@@ -37,20 +38,22 @@ async function adminDashboard(){
  c.innerHTML='<div class="panel">Salon records लोड हो रहे हैं…</div>';
  try{
   const snap=await db.collection("salons").get();
-  const records=snap.docs.map(x=>({id:x.id,d:x.data()||{}}));
+  let records=snap.docs.map(x=>({id:x.id,d:x.data()||{}}));
   let syncWarning="";
   try{await syncPublicSalonsOnce()}catch(syncErr){syncWarning="Public listing sync नहीं हुआ: "+syncErr.message}
   const count=(fn)=>records.filter(x=>fn(x.d)).length;
   const isPending=d=>["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW"].includes(String(d.status||"").toUpperCase());
   const isSubmitted=d=>["SUBMITTED_FOR_REVIEW","RENEWAL_REVIEW"].includes(String(d.paymentStatus||"").toUpperCase());
   const isRejectedOrSuspended=d=>["REJECTED","SUSPENDED"].includes(String(d.status||"").toUpperCase())||String(d.paymentStatus||"").toUpperCase()==="REJECTED";
-  const cards=[
-   ["Total Salons",records.length],["Salon Approval",count(d=>isPending(d)&&!isSubmitted(d))],
-   ["Payment Verification",count(isSubmitted)],["LIVE Salons",count(isLive)],
-   ["Rejected",count(d=>String(d.status||"").toUpperCase()==="REJECTED")],
-   ["Suspended",count(d=>String(d.status||"").toUpperCase()==="SUSPENDED")]
-  ];
-  const cardHtml='<div class="grid" style="margin:12px 0">'+cards.map(x=>'<div class="card"><p class="muted">'+x[0]+'</p><h2 style="margin:4px 0">'+x[1]+'</h2></div>').join("")+'</div>';
+  const buildCardHtml=()=>{
+   const cards=[
+    ["Total Salons",records.length],["Salon Approval",count(d=>isPending(d)&&!isSubmitted(d))],
+    ["Payment Verification",count(isSubmitted)],["LIVE Salons",count(isLive)],
+    ["Rejected",count(d=>String(d.status||"").toUpperCase()==="REJECTED")],
+    ["Suspended",count(d=>String(d.status||"").toUpperCase()==="SUSPENDED")]
+   ];
+   return '<div class="grid" style="margin:12px 0">'+cards.map(x=>'<div class="card"><p class="muted">'+x[0]+'</p><h2 style="margin:4px 0">'+x[1]+'</h2></div>').join("")+'</div>';
+  };
   const searchHtml='<div class="panel"><label for="adminSearch"><b>Salon खोजें</b></label><input id="adminSearch" placeholder="Salon name, owner, mobile, area या city"><p class="muted small">Owner खुद registration करता है। Admin केवल details और UTR जाँचकर approval देता है।</p>'+(syncWarning?'<p style="color:#a32323">'+esc(syncWarning)+'</p>':"")+'<button class="btn alt" id="refreshAdmin">Refresh list</button></div>';
   const filtered=()=>{
    const q=($("adminSearch")?.value||"").trim().toLowerCase();
@@ -79,10 +82,19 @@ async function adminDashboard(){
    $("adminRows").querySelectorAll(".adminSuspendBtn").forEach(b=>b.onclick=()=>adminSuspend(b.dataset.id));
    $("adminRows").querySelectorAll(".adminRestoreBtn").forEach(b=>b.onclick=()=>adminRestore(b.dataset.id));
   };
-  c.innerHTML=(dashTab==="overview"?cardHtml:'')+searchHtml+'<div id="adminRows" class="list"></div>';
+  c.innerHTML=(dashTab==="overview"?'<div id="adminCards">'+buildCardHtml()+'</div>':'')+searchHtml+'<div id="adminRows" class="list"></div>';
   $("adminSearch").oninput=drawRows;
   $("refreshAdmin").onclick=()=>showDashboard();
   drawRows();
+  window._adminSalonUnsubscribe=db.collection("salons").onSnapshot(liveSnap=>{
+   records=liveSnap.docs.map(x=>({id:x.id,d:x.data()||{}}));
+   const cardsNode=$("adminCards");if(cardsNode)cardsNode.innerHTML=buildCardHtml();
+   drawRows();
+  },liveErr=>{
+   console.error("Admin real-time salon updates failed",liveErr);
+   const rowsNode=$("adminRows");
+   if(rowsNode)rowsNode.insertAdjacentHTML("afterbegin",'<div class="panel" style="color:#a32323">Live updates बंद हैं: '+esc(liveErr.message)+'</div>');
+  });
  }catch(err){
   console.error("Admin salon list error",err);
   c.innerHTML='<div class="panel"><h3>Salon records लोड नहीं हुए</h3><p>'+esc(err.message)+'</p><p>Firebase Console में my-salon-b71b1 के Firestore Rules publish और Admin login verify जाँचें।</p><button class="btn" id="retryAdmin">Retry</button></div>';
