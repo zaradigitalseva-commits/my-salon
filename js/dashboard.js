@@ -3,7 +3,7 @@ window.setTab=t=>{if(window._ownerServiceUnsubscribe){window._ownerServiceUnsubs
 async function showDashboard(){if(!user)return;document.body.classList.add("dashboard-open");$("dashboard").classList.remove("hidden");$("dashboard").scrollIntoView({behavior:"smooth"});$("dashTitle").textContent=role==="admin"?"Super Admin Dashboard":role==="owner"?"Shop Owner Dashboard":"Customer Dashboard";$("roleTag").textContent=String(role||"customer").toUpperCase();$("dashIntro").textContent=role==="admin"?"Super Admin · "+user.email:role==="pending-owner"?"Registration status: "+(mySalon.status||"PENDING_PAYMENT"):"नमस्ते "+(user.displayName||user.email);if(role==="admin")return adminDashboard();if(role==="owner")return ownerDashboard();if(role==="pending-owner")return pendingOwnerDashboard();return customerDashboard()}
 async function adminDashboard(){
  if(window._adminSalonUnsubscribe){window._adminSalonUnsubscribe();window._adminSalonUnsubscribe=null;}
- const tabs=[["overview","Overview"],["registrations","New Registrations"],["all","All Salons"],["live","LIVE Salons"],["inactive","Rejected / Suspended"]];
+ const tabs=[["overview","Overview"],["registrations","New Registrations"],["all","All Salons"],["live","LIVE Salons"],["expired","Expired Salons"],["inactive","Rejected / Suspended"]];
  $("dashBody").innerHTML=tabButtons(tabs);
  const c=$("tabContent");
  c.innerHTML='<div class="panel">Salon records लोड हो रहे हैं…</div>';
@@ -14,15 +14,18 @@ async function adminDashboard(){
   const isPending=d=>["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW"].includes(statusOf(d));
   const isSubmitted=d=>["SUBMITTED_FOR_REVIEW","RENEWAL_REVIEW"].includes(String(d.paymentStatus||"").toUpperCase());
   const isRejectedOrSuspended=d=>["REJECTED","SUSPENDED"].includes(statusOf(d));
+  const expiryDateOf=d=>d.expiresAt&&typeof d.expiresAt.toDate==="function"?d.expiresAt.toDate():d.expiresAt instanceof Date?d.expiresAt:(typeof d.expiresAt==="string"||typeof d.expiresAt==="number")?new Date(d.expiresAt):null;
+  const isExpired=d=>["LIVE","ACTIVE","APPROVED"].includes(statusOf(d))&&(()=>{const x=expiryDateOf(d);return !!x&&Number.isFinite(x.getTime())&&x.getTime()<=Date.now()})();
   const buildCards=()=>'<div class="grid" style="margin:12px 0">'+[
    ["Total Salons",records.length],["New Approval",count(isPending)],["LIVE Salons",count(isLive)],
-   ["Rejected",count(d=>statusOf(d)==="REJECTED")],["Suspended",count(d=>statusOf(d)==="SUSPENDED")]
+   ["Expired",count(isExpired)],["Rejected",count(d=>statusOf(d)==="REJECTED")],["Suspended",count(d=>statusOf(d)==="SUSPENDED")]
   ].map(x=>'<div class="card"><p class="muted">'+x[0]+'</p><h2 style="margin:4px 0">'+x[1]+'</h2></div>').join("")+'</div>';
   const draw=()=>{
    const q=($("adminSearch")?.value||"").trim().toLowerCase();
    const list=records.filter(({d})=>{
     if(dashTab==="registrations"&&!(isPending(d)||isSubmitted(d)))return false;
     if(dashTab==="live"&&!isLive(d))return false;
+    if(dashTab==="expired"&&!isExpired(d))return false;
     if(dashTab==="inactive"&&!isRejectedOrSuspended(d))return false;
     return !q||["name","ownerName","phone","area","city","state"].some(k=>String(d[k]||"").toLowerCase().includes(q));
    }).sort((a,b)=>(b.d.createdAt?.seconds||0)-(a.d.createdAt?.seconds||0));
@@ -45,7 +48,7 @@ async function adminDashboard(){
      (isLive(d)?'<button class="btn alt adminSuspendBtn" data-id="'+id+'">Suspend</button>':"")+
      (status==="SUSPENDED"?'<button class="btn adminRestoreBtn" data-id="'+id+'">Restore</button>':"")+'</div></div>';
    }).join("");
-   const empty=dashTab==="registrations"?"अभी कोई नई registration या renewal मंज़ूरी के लिए बाकी नहीं है।":dashTab==="live"?"अभी कोई LIVE salon नहीं है।":dashTab==="inactive"?"Rejected या Suspended salon नहीं हैं।":"कोई salon record नहीं मिला।";
+   const empty=dashTab==="registrations"?"अभी कोई नई registration या renewal मंज़ूरी के लिए बाकी नहीं है।":dashTab==="live"?"अभी कोई LIVE salon नहीं है।":dashTab==="expired"?"अभी कोई Expired salon नहीं है।":dashTab==="inactive"?"Rejected या Suspended salon नहीं हैं।":"कोई salon record नहीं मिला।";
    $("adminRows").innerHTML=rows||'<div class="panel">'+empty+'</div>';
    $("adminRows").querySelectorAll(".adminApproveBtn").forEach(b=>b.onclick=()=>adminApprove(b.dataset.id));
    $("adminRows").querySelectorAll(".adminRejectBtn").forEach(b=>b.onclick=()=>adminReject(b.dataset.id));
@@ -112,7 +115,7 @@ window.adminReject=async id=>{
  }catch(err){alert("Reject नहीं हुआ: "+err.message)}
 };
 window.adminSuspend=async id=>{if(!confirm("क्या इस Salon को अस्थायी रूप से Suspend करना है?"))return;try{const batch=db.batch();batch.update(db.collection("salons").doc(id),{status:"SUSPENDED",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});batch.delete(db.collection("publicSalons").doc(id));await batch.commit();showDashboard()}catch(err){alert("Suspend नहीं हुआ: "+err.message)}};
-window.adminRestore=async id=>{if(!confirm("क्या इस Salon को Restore करना है? Expiry date फिर भी लागू रहेगी।"))return;try{const ref=db.collection("salons").doc(id),snap=await ref.get();if(!snap.exists)return alert("Salon record नहीं मिला।");const d=snap.data()||{},batch=db.batch();batch.update(ref,{status:"LIVE",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});batch.set(db.collection("publicSalons").doc(id),publicSalonData(id,{...d,status:"LIVE"}));await batch.commit();alert("Salon Restore हो गया। अगर अवधि समाप्त है तो Owner को Renewal करना होगा।");showDashboard()}catch(err){alert("Restore नहीं हुआ: "+err.message)}};
+window.adminRestore=async id=>{try{const ref=db.collection("salons").doc(id),snap=await ref.get();if(!snap.exists)return alert("Salon record नहीं मिला।");const d=snap.data()||{},expiry=d.expiresAt&&typeof d.expiresAt.toDate==="function"?d.expiresAt.toDate():d.expiresAt instanceof Date?d.expiresAt:(typeof d.expiresAt==="string"||typeof d.expiresAt==="number")?new Date(d.expiresAt):null;if(expiry&&Number.isFinite(expiry.getTime())&&expiry.getTime()<=Date.now())return alert("इस Salon की अवधि समाप्त हो चुकी है। पहले Renewal payment जाँचकर Approve / LIVE करें।");if(!confirm("क्या इस Salon को Restore करना है?"))return;const batch=db.batch();batch.update(ref,{status:"LIVE",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});batch.set(db.collection("publicSalons").doc(id),publicSalonData(id,{...d,status:"LIVE"}));await batch.commit();alert("Salon Restore हो गया।");showDashboard()}catch(err){alert("Restore नहीं हुआ: "+err.message)}};
 async function pendingOwnerDashboard(){
  const msg="MY SALON registration\\nSalon: "+(mySalon.name||"")+"\\nOwner: "+(mySalon.ownerName||"")+"\\nMobile: "+(mySalon.phone||"")+"\\nArea: "+(mySalon.area||"")+"\\nCity: "+(mySalon.city||"")+"\\nState: "+(mySalon.state||"")+"\\nAddress: "+(mySalon.address||"Not provided");
  $("dashBody").innerHTML='<div class="panel"><h3>Waiting for Approval / मंज़ूरी का इंतज़ार</h3><div class="status">आपका Salon registration जमा हो गया है। Admin WhatsApp पर आपसे संपर्क करके भुगतान लेगा। भुगतान मिलने और Admin की मंज़ूरी के बाद आपका Salon तुरंत LIVE होगा।</div><p><b>Salon:</b> '+esc(mySalon.name)+'</p><p><b>Status:</b> WAITING FOR APPROVAL</p><p>Admin WhatsApp: <a href="https://wa.me/919112170192" target="_blank" rel="noopener">+91 91121 70192</a></p><a class="btn" href="https://wa.me/919112170192?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Send Salon Details on WhatsApp</a></div>';
