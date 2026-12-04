@@ -116,7 +116,7 @@ service cloud.firestore {
         ])
         && request.resource.data.keys().hasAll([
           'name', 'ownerName', 'phone', 'area', 'city', 'state',
-          'imageUrl', 'address', 'ownerUid', 'status', 'paymentStatus',
+          'imageUrl', 'logoUrl', 'address', 'ownerUid', 'status', 'paymentStatus',
           'planFee', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.ownerUid == request.auth.uid
