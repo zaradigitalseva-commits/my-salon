@@ -40,7 +40,8 @@ async function adminDashboard(){
   const snap=await db.collection("salons").get();
   let records=snap.docs.map(x=>({id:x.id,d:x.data()||{}}));
   let syncWarning="";
-  try{await syncPublicSalonsOnce()}catch(syncErr){syncWarning="Public listing sync नहीं हुआ: "+syncErr.message}
+  // Keep Admin registrations visible immediately; public listing sync must not block this screen.
+  syncPublicSalonsOnce().catch(syncErr=>console.warn("Public listing sync failed:",syncErr));
   const count=(fn)=>records.filter(x=>fn(x.d)).length;
   const isPending=d=>["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW"].includes(String(d.status||"").toUpperCase());
   const isSubmitted=d=>["SUBMITTED_FOR_REVIEW","RENEWAL_REVIEW"].includes(String(d.paymentStatus||"").toUpperCase());
