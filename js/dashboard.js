@@ -3,117 +3,94 @@ window.setTab=t=>{dashTab=t;showDashboard()};
 async function showDashboard(){if(!user)return; $("dashboard").classList.remove("hidden");$("dashboard").scrollIntoView({behavior:"smooth"});$("dashTitle").textContent=role==="admin"?"Super Admin Dashboard":role==="owner"?"Shop Owner Dashboard":"Customer Dashboard";$("roleTag").textContent=String(role||"customer").toUpperCase();$("dashIntro").textContent=role==="admin"?"Super Admin · "+user.email:role==="pending-owner"?"Registration status: "+(mySalon.status||"PENDING_PAYMENT"):"नमस्ते "+(user.displayName||user.email);if(role==="admin")return adminDashboard();if(role==="owner")return ownerDashboard();if(role==="pending-owner")return pendingOwnerDashboard();return customerDashboard()}
 async function adminDashboard(){
  if(window._adminSalonUnsubscribe){window._adminSalonUnsubscribe();window._adminSalonUnsubscribe=null;}
- const tabs=[["overview","Overview"],["registrations","Owner Registrations"],["payments","Payment Verification"],["all","All Salons"],["live","LIVE Salons"],["inactive","Rejected / Suspended"],["settings","Payment Settings"]];
+ const tabs=[["overview","Overview"],["registrations","New Registrations"],["all","All Salons"],["live","LIVE Salons"],["inactive","Rejected / Suspended"]];
  $("dashBody").innerHTML=tabButtons(tabs);
  const c=$("tabContent");
- if(dashTab==="settings"){
-  try{
-   const p=await db.collection("publicSettings").doc("payment").get(),d=p.data()||{};
-   let qrData=String(d.qrUrl||"");
-   c.innerHTML='<div class="panel"><h3>UPI & Payment Details</h3><div class="field"><label>UPI ID</label><input id="upi" value="'+esc(d.upiId||"")+'"></div><div class="field"><label>QR Image Upload</label><input id="qrFile" type="file" accept="image/*"><small class="muted">Image browser में resize और lossless PNG compress होगी (अधिकतम 450 KB)।</small></div><div id="qrPreview" style="margin:12px 0">'+(qrData?'<img alt="Current UPI QR" style="width:190px;max-height:220px;object-fit:contain;border:1px solid #ddd;border-radius:12px;padding:8px;background:#fff" src="'+esc(qrData)+'">':'<p class="muted">अभी QR इमेज सेट नहीं है।</p>')+'</div><button class="btn alt" id="removeQr" type="button">Remove QR</button><div class="field"><label>Payment Name</label><input id="payname" value="'+esc(d.payeeName||"")+'"></div><button class="btn" id="savePay">Save Settings</button></div>';
-   $("qrFile").onchange=async ev=>{
-    const file=ev.target.files&&ev.target.files[0];if(!file)return;
-    if(!file.type.startsWith("image/")){alert("कृपया image file चुनें।");ev.target.value="";return}
-    if(file.size>10*1024*1024){alert("QR image 10 MB से छोटी चुनें।");ev.target.value="";return}
-    try{
-     const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Image पढ़ी नहीं जा सकी।"));reader.readAsDataURL(file)});
-     const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("यह image खुल नहीं सकी।"));image.src=source});
-     let compressed=null;
-     for(const maxSide of [700,600,500,400]){
-      const scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
-      const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-      const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-      if(blob&&blob.size<=450*1024){compressed=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Compressed image पढ़ी नहीं जा सकी।"));reader.readAsDataURL(blob)});break}
-     }
-     if(!compressed)throw new Error("QR image 450 KB से कम नहीं हो रही। कृपया छोटी/साफ image चुनें।");
-     qrData=compressed;$("qrPreview").innerHTML='<img alt="Compressed UPI QR preview" style="width:190px;max-height:220px;object-fit:contain;border:1px solid #ddd;border-radius:12px;padding:8px;background:#fff" src="'+esc(qrData)+'"><p class="muted">Compressed QR तैयार है · '+Math.round((qrData.length*3/4)/1024)+' KB लगभग</p>';
-    }catch(err){alert("QR upload नहीं हुआ: "+err.message);ev.target.value=""}
-   };
-   $("removeQr").onclick=()=>{qrData="";$("qrPreview").innerHTML='<p class="muted">QR हटाया गया है। Save Settings दबाने पर हटेगा।</p>';$("qrFile").value=""};
-   $("savePay").onclick=async()=>{try{await db.collection("publicSettings").doc("payment").set({upiId:$("upi").value.trim(),qrUrl:qrData,payeeName:$("payname").value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});alert("Payment settings saved");}catch(err){alert("Save failed: "+err.message)}};
-   return;
-  }catch(err){c.textContent="Payment settings load failed: "+err.message;return}
- }
  c.innerHTML='<div class="panel">Salon records लोड हो रहे हैं…</div>';
  try{
-  const snap=await db.collection("salons").get();
-  let records=snap.docs.map(x=>({id:x.id,d:x.data()||{}}));
-  let syncWarning="";
-  // Keep Admin registrations visible immediately; public listing sync must not block this screen.
-  syncPublicSalonsOnce().catch(syncErr=>console.warn("Public listing sync failed:",syncErr));
-  const count=(fn)=>records.filter(x=>fn(x.d)).length;
-  const isPending=d=>["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW"].includes(String(d.status||"").toUpperCase());
+  let records=[];
+  const count=fn=>records.filter(x=>fn(x.d)).length;
+  const statusOf=d=>String(d.status||"UNKNOWN").toUpperCase();
+  const isPending=d=>["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW"].includes(statusOf(d));
   const isSubmitted=d=>["SUBMITTED_FOR_REVIEW","RENEWAL_REVIEW"].includes(String(d.paymentStatus||"").toUpperCase());
-  const isRejectedOrSuspended=d=>["REJECTED","SUSPENDED"].includes(String(d.status||"").toUpperCase())||String(d.paymentStatus||"").toUpperCase()==="REJECTED";
-  const buildCardHtml=()=>{
-   const cards=[
-    ["Total Salons",records.length],["Salon Approval",count(d=>isPending(d)&&!isSubmitted(d))],
-    ["Payment Verification",count(isSubmitted)],["LIVE Salons",count(isLive)],
-    ["Rejected",count(d=>String(d.status||"").toUpperCase()==="REJECTED")],
-    ["Suspended",count(d=>String(d.status||"").toUpperCase()==="SUSPENDED")]
-   ];
-   return '<div class="grid" style="margin:12px 0">'+cards.map(x=>'<div class="card"><p class="muted">'+x[0]+'</p><h2 style="margin:4px 0">'+x[1]+'</h2></div>').join("")+'</div>';
-  };
-  const searchHtml='<div class="panel"><label for="adminSearch"><b>Salon खोजें</b></label><input id="adminSearch" placeholder="Salon name, owner, mobile, area या city"><p class="muted small">Owner खुद registration करता है। Admin केवल details और UTR जाँचकर approval देता है।</p>'+(syncWarning?'<p style="color:#a32323">'+esc(syncWarning)+'</p>':"")+'<button class="btn alt" id="refreshAdmin">Refresh list</button></div>';
-  const filtered=()=>{
+  const isRejectedOrSuspended=d=>["REJECTED","SUSPENDED"].includes(statusOf(d));
+  const buildCards=()=>'<div class="grid" style="margin:12px 0">'+[
+   ["Total Salons",records.length],["New Approval",count(isPending)],["LIVE Salons",count(isLive)],
+   ["Rejected",count(d=>statusOf(d)==="REJECTED")],["Suspended",count(d=>statusOf(d)==="SUSPENDED")]
+  ].map(x=>'<div class="card"><p class="muted">'+x[0]+'</p><h2 style="margin:4px 0">'+x[1]+'</h2></div>').join("")+'</div>';
+  const draw=()=>{
    const q=($("adminSearch")?.value||"").trim().toLowerCase();
-   return records.filter(({d})=>{
-    const status=String(d.status||"").toUpperCase();
-    if(dashTab==="registrations"&&(!isPending(d)||isSubmitted(d)))return false;
-    if(dashTab==="payments"&&!isSubmitted(d))return false;
+   const list=records.filter(({d})=>{
+    if(dashTab==="registrations"&&!(isPending(d)||isSubmitted(d)))return false;
     if(dashTab==="live"&&!isLive(d))return false;
     if(dashTab==="inactive"&&!isRejectedOrSuspended(d))return false;
-    if(dashTab==="all"&&false)return false;
-    return !q||["name","ownerName","phone","area","city","state","utr"].some(k=>String(d[k]||"").toLowerCase().includes(q));
+    return !q||["name","ownerName","phone","area","city","state"].some(k=>String(d[k]||"").toLowerCase().includes(q));
    }).sort((a,b)=>(b.d.createdAt?.seconds||0)-(a.d.createdAt?.seconds||0));
-  };
-  const drawRows=()=>{
-   const list=filtered();
    const rows=list.map(({id,d})=>{
-    const status=String(d.status||"UNKNOWN").toUpperCase(),payment=String(d.paymentStatus||"NOT_SUBMITTED").toUpperCase();
-    const canApprove=(status==="WAITING_APPROVAL"||(status==="REJECTED"&&payment==="REJECTED")||isSubmitted(d))&&["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW","REJECTED","LIVE","ACTIVE","APPROVED"].includes(status);
-    const proof=d.paymentProofUrl&&/^https:\/\//i.test(String(d.paymentProofUrl))?'<a href="'+esc(d.paymentProofUrl)+'" target="_blank" rel="noopener noreferrer">Payment screenshot देखें</a>':'<span class="muted">Screenshot उपलब्ध नहीं</span>';
-    const ownerWa="https://wa.me/91"+String(d.phone||"").replace(/\\D/g,"")+"?text="+encodeURIComponent("MY SALON registration: "+(d.name||"")+" | Owner: "+(d.ownerName||"")+" | Mobile: "+(d.phone||"")+" | "+[d.area,d.city,d.state].filter(Boolean).join(", "));return '<div class="item"><h4>'+esc(d.name||"Unnamed Salon")+' <span class="badge">'+esc(status)+'</span></h4><p>'+esc(d.ownerName||"")+' · '+esc(d.phone||"")+' · '+esc([d.area,d.city,d.state].filter(Boolean).join(", "))+'</p><p><b>Payment:</b> '+esc(payment)+' · <b>UTR:</b> '+esc(d.utr||"—")+'</p><p>'+proof+'</p><p>Plan: '+money(d.planFee||(status==="LIVE"?299:599))+' · Expiry: '+dateText(d.expiresAt)+'</p><div class="actions">'+(status==="WAITING_APPROVAL"?'<a class="btn alt" href="'+ownerWa+'" target="_blank" rel="noopener">WhatsApp Owner</a>':"")+(canApprove?'<button class="btn adminApproveBtn" data-id="'+id+'">Payment Received — Approve / LIVE</button>':"")+(isSubmitted(d)||isPending(d)?'<button class="btn alt adminRejectBtn" data-id="'+id+'">Reject</button>':"")+(status!=="SUSPENDED"&&isLive(d)?'<button class="btn alt adminSuspendBtn" data-id="'+id+'">Suspend</button>':"")+(status==="SUSPENDED"?'<button class="btn adminRestoreBtn" data-id="'+id+'">Restore</button>':"")+'</div></div>';
+    const status=statusOf(d),payment=String(d.paymentStatus||"MANUAL_PAYMENT").toUpperCase();
+    const pending=isPending(d),renewalReview=isSubmitted(d)&&!pending;
+    const canApprove=pending||renewalReview;
+    const digits=String(d.phone||"").replace(/\\D/g,"");
+    const wa="https://wa.me/91"+digits+"?text="+encodeURIComponent("MY SALON: "+(d.name||"")+" | Owner: "+(d.ownerName||"")+" | Mobile: "+(d.phone||"")+" | "+[d.area,d.city,d.state].filter(Boolean).join(", "));
+    const image=d.imageUrl||d.logoUrl||"";
+    return '<div class="item">'+(image?'<img alt="Salon photo" loading="lazy" style="width:100%;max-width:180px;aspect-ratio:16/9;object-fit:cover;border-radius:10px" src="'+esc(image)+'">':"")+
+     '<h4>'+esc(d.name||"Unnamed Salon")+' <span class="badge">'+esc(status)+'</span></h4>'+
+     '<p><b>Owner:</b> '+esc(d.ownerName||"—")+' · <b>Mobile:</b> '+esc(d.phone||"—")+'</p>'+
+     '<p><b>Address:</b> '+esc([d.address,d.area,d.city,d.state].filter(Boolean).join(", ")||"—")+'</p>'+
+     '<p><b>Payment:</b> '+(payment==="VERIFIED"?"Admin द्वारा प्राप्त":pending?"WhatsApp पर भुगतान बाकी":renewalReview?"Renewal जाँच बाकी":"—")+
+     (d.expiresAt?' · <b>Expiry:</b> '+dateText(d.expiresAt):"")+'</p>'+
+     '<div class="actions">'+(d.phone?'<a class="btn alt" href="'+wa+'" target="_blank" rel="noopener">WhatsApp Owner</a>':"")+
+     (canApprove?'<button class="btn adminApproveBtn" data-id="'+id+'">'+(renewalReview?"Renewal मंज़ूर करें":"भुगतान मिला — Approve / LIVE")+'</button>':"")+
+     (pending||renewalReview?'<button class="btn alt adminRejectBtn" data-id="'+id+'">Reject</button>':"")+
+     (isLive(d)?'<button class="btn alt adminSuspendBtn" data-id="'+id+'">Suspend</button>':"")+
+     (status==="SUSPENDED"?'<button class="btn adminRestoreBtn" data-id="'+id+'">Restore</button>':"")+'</div></div>';
    }).join("");
-   const empty=dashTab==="payments"?"अभी कोई UTR payment verification के लिए जमा नहीं हुआ है।":dashTab==="registrations"?"अभी कोई नई owner registration pending नहीं है।":dashTab==="live"?"अभी कोई LIVE salon नहीं है।":dashTab==="inactive"?"Rejected या Suspended salon नहीं हैं।":"कोई salon record नहीं मिला।";
+   const empty=dashTab==="registrations"?"अभी कोई नई registration या renewal मंज़ूरी के लिए बाकी नहीं है।":dashTab==="live"?"अभी कोई LIVE salon नहीं है।":dashTab==="inactive"?"Rejected या Suspended salon नहीं हैं।":"कोई salon record नहीं मिला।";
    $("adminRows").innerHTML=rows||'<div class="panel">'+empty+'</div>';
    $("adminRows").querySelectorAll(".adminApproveBtn").forEach(b=>b.onclick=()=>adminApprove(b.dataset.id));
    $("adminRows").querySelectorAll(".adminRejectBtn").forEach(b=>b.onclick=()=>adminReject(b.dataset.id));
    $("adminRows").querySelectorAll(".adminSuspendBtn").forEach(b=>b.onclick=()=>adminSuspend(b.dataset.id));
    $("adminRows").querySelectorAll(".adminRestoreBtn").forEach(b=>b.onclick=()=>adminRestore(b.dataset.id));
   };
-  c.innerHTML=(dashTab==="overview"?'<div id="adminCards">'+buildCardHtml()+'</div>':'')+searchHtml+'<div id="adminRows" class="list"></div>';
-  $("adminSearch").oninput=drawRows;
+  c.innerHTML=(dashTab==="overview"?'<div id="adminCards">'+buildCards()+'</div>':"")+
+   '<div class="panel"><label for="adminSearch"><b>Salon खोजें</b></label><input id="adminSearch" placeholder="Salon name, owner, mobile, area या city"><p class="muted small">Admin WhatsApp पर भुगतान प्राप्त होने की पुष्टि करके Approve / LIVE कर सकता है।</p><button class="btn alt" id="refreshAdmin">Refresh list</button></div><div id="adminRows" class="list"></div>';
+  $("adminSearch").oninput=draw;
   $("refreshAdmin").onclick=()=>showDashboard();
-  drawRows();
+  const snap=await db.collection("salons").get();
+  records=snap.docs.map(x=>({id:x.id,d:x.data()||{}}));
+  syncPublicSalonsOnce().catch(err=>console.warn("Public listing sync failed:",err));
+  const cards=$("adminCards");if(cards)cards.innerHTML=buildCards();
+  draw();
   window._adminSalonUnsubscribe=db.collection("salons").onSnapshot(liveSnap=>{
    records=liveSnap.docs.map(x=>({id:x.id,d:x.data()||{}}));
-   const cardsNode=$("adminCards");if(cardsNode)cardsNode.innerHTML=buildCardHtml();
-   drawRows();
-  },liveErr=>{
-   console.error("Admin real-time salon updates failed",liveErr);
-   const rowsNode=$("adminRows");
-   if(rowsNode)rowsNode.insertAdjacentHTML("afterbegin",'<div class="panel" style="color:#a32323">Live updates बंद हैं: '+esc(liveErr.message)+'</div>');
-  });
+   const node=$("adminCards");if(node)node.innerHTML=buildCards();
+   draw();
+  },err=>{console.error("Admin live updates failed",err);const node=$("adminRows");if(node)node.insertAdjacentHTML("afterbegin",'<div class="panel" style="color:#a32323">Live updates बंद हैं: '+esc(err.message)+'</div>')});
  }catch(err){
   console.error("Admin salon list error",err);
-  c.innerHTML='<div class="panel"><h3>Salon records लोड नहीं हुए</h3><p>'+esc(err.message)+'</p><p>Firebase Console में my-salon-b71b1 के Firestore Rules publish और Admin login verify जाँचें।</p><button class="btn" id="retryAdmin">Retry</button></div>';
+  c.innerHTML='<div class="panel"><h3>Salon records लोड नहीं हुए</h3><p>'+esc(err.message)+'</p><button class="btn" id="retryAdmin">Retry</button></div>';
   $("retryAdmin").onclick=()=>showDashboard();
  }
 }
 window.adminApprove=async id=>{
  try{
-  const salonRef=db.collection("salons").doc(id),snap=await salonRef.get();if(!snap.exists)return alert("Salon record नहीं मिला।");
-  const d=snap.data()||{},status=String(d.status||"").toUpperCase(),firstApproval=status==="WAITING_APPROVAL"||(status==="REJECTED"&&d.paymentStatus==="REJECTED");
-  if(firstApproval&&!confirm("क्या WhatsApp पर बात करके भुगतान प्राप्त हो गया है? Approve करते ही Salon LIVE होगा।"))return;
-  if(!firstApproval&&(!d.utr||String(d.utr).trim().length<6||!/^https:\/\//i.test(String(d.paymentProofUrl||""))||!["SUBMITTED_FOR_REVIEW","RENEWAL_REVIEW"].includes(d.paymentStatus)))return alert("Renewal के लिए UTR और payment screenshot जाँचें।");
-  if(!["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW","REJECTED","LIVE","ACTIVE","APPROVED"].includes(status))return alert("इस status वाले Salon को approve नहीं किया जा सकता।");
-  const renewing=!firstApproval&&["LIVE","ACTIVE","APPROVED"].includes(status),now=new Date(),oldExpiry=d.expiresAt&&typeof d.expiresAt.toDate==="function"?d.expiresAt.toDate():null,start=renewing&&oldExpiry&&oldExpiry>now?oldExpiry:now;
-  start.setDate(start.getDate()+30);const expiresAt=firebase.firestore.Timestamp.fromDate(start),batch=db.batch();
-  batch.update(salonRef,{status:"LIVE",paymentStatus:"VERIFIED",activatedAt:firebase.firestore.Timestamp.fromDate(now),expiresAt,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  batch.set(db.collection("publicSalons").doc(id),publicSalonData(id,{...d,status:"LIVE",expiresAt}));
-  await batch.commit();alert("Salon 30 दिनों के लिए LIVE कर दिया गया।");showDashboard();
+  const ref=db.collection("salons").doc(id),snap=await ref.get();
+  if(!snap.exists)return alert("Salon record नहीं मिला।");
+  const d=snap.data()||{},status=String(d.status||"").toUpperCase();
+  const pending=["WAITING_APPROVAL","PENDING_PAYMENT","PENDING_REVIEW","REJECTED"].includes(status);
+  const renewal=["LIVE","ACTIVE","APPROVED"].includes(status)&&["SUBMITTED_FOR_REVIEW","RENEWAL_REVIEW"].includes(String(d.paymentStatus||"").toUpperCase());
+  if(!pending&&!renewal)return alert("यह Salon approval के लिए pending नहीं है।");
+  if(!confirm("क्या WhatsApp पर बात करके भुगतान प्राप्त हो गया है? मंज़ूरी के बाद Salon LIVE होगा।"))return;
+  const now=new Date(),old=d.expiresAt&&typeof d.expiresAt.toDate==="function"?d.expiresAt.toDate():null;
+  const start=renewal&&old&&old>now?old:now;
+  start.setDate(start.getDate()+30);
+  const expiresAt=firebase.firestore.Timestamp.fromDate(start),batch=db.batch();
+  const updated={...d,status:"LIVE",paymentStatus:"VERIFIED",activatedAt:firebase.firestore.Timestamp.fromDate(now),expiresAt};
+  batch.update(ref,{status:"LIVE",paymentStatus:"VERIFIED",activatedAt:firebase.firestore.Timestamp.fromDate(now),expiresAt,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.set(db.collection("publicSalons").doc(id),publicSalonData(id,updated));
+  await batch.commit();
+  alert("Salon 30 दिनों के लिए LIVE कर दिया गया।");
+  showDashboard();
  }catch(err){alert("Approval नहीं हुआ: "+err.message)}
 };
 window.adminReject=async id=>{
@@ -122,8 +99,9 @@ window.adminReject=async id=>{
   if(!snap.exists)return alert("Salon record नहीं मिला।");
   const d=snap.data()||{},status=String(d.status||"").toUpperCase();
   const renewal=["LIVE","ACTIVE","APPROVED"].includes(status);
-  await ref.update({...(renewal?{}:{status:"REJECTED"}),paymentStatus:"REJECTED",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  alert(renewal?"Renewal payment अस्वीकार किया गया। Salon की मौजूदा expiry नहीं बदली।":"Registration अस्वीकार किया गया। Owner सही प्रमाण के साथ दोबारा payment भेज सकता है।");
+  if(!confirm(renewal?"क्या Renewal request अस्वीकार करनी है?":"क्या इस Salon registration को Reject करना है?"))return;
+  await ref.update({...(!renewal?{status:"REJECTED"}:{}),paymentStatus:"REJECTED",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  alert(renewal?"Renewal request अस्वीकार कर दी गई।":"Salon registration Reject कर दी गई।");
   showDashboard();
  }catch(err){alert("Reject नहीं हुआ: "+err.message)}
 };
