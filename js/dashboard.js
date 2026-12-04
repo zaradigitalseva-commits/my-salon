@@ -124,9 +124,35 @@ async function ownerDashboard(){
   return;
  }
  if(dashTab==="services"){
-  const snap=await db.collection("salonServices").where("salonId","==",mySalon.id).limit(100).get();
-  c.innerHTML='<div class="panel"><h3>Add service / product</h3><div class="field"><label>Service name</label><input id="svcName" maxlength="100" placeholder="Service name"></div><div class="field"><label>Price ₹</label><input id="svcPrice" type="number" min="0" step="1" placeholder="Price ₹"></div><div class="field"><label>Description</label><textarea id="svcDesc" maxlength="500" placeholder="Description"></textarea></div><button class="btn" id="addSvc" '+(!isLive(mySalon)?'disabled':'')+'>Add</button></div><div class="list" style="margin-top:12px">'+snap.docs.map(x=>'<div class="item"><b>'+esc(x.data().name)+'</b> · '+money(x.data().price)+' · '+(x.data().active?'Active':'Hidden')+' <button class="btn alt" onclick="deleteService(\''+x.id+'\')" '+(!isLive(mySalon)?'disabled':'')+'>Hide</button></div>').join("")+'</div>';
-  $("addSvc").onclick=async()=>{const name=$("svcName").value.trim(),price=Number($("svcPrice").value),description=$("svcDesc").value.trim();if(!name||name.length>100||!Number.isFinite(price)||price<0||price>10000000)return alert("Service name और सही price भरें।");try{await db.collection("salonServices").add({salonId:mySalon.id,ownerUid:user.uid,name,price,description,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});showDashboard()}catch(err){alert("Service save नहीं हुई: "+err.message)}};
+  const ref=db.collection("salonServices").where("salonId","==",mySalon.id).limit(100);
+  c.innerHTML='<div class="panel"><h3>अपनी Services और Photos जोड़ें</h3><p class="muted">हर Service के साथ एक फोटो जोड़ें। फोटो अपने-आप 800×450 WebP में compress होगी। कुल अधिकतम 6 Service photos रख सकते हैं।</p><div class="field"><label>Service का नाम *</label><input id="svcName" maxlength="100" placeholder="जैसे Hair Cut"></div><div class="field"><label>Price ₹ *</label><input id="svcPrice" type="number" min="0" step="1" placeholder="कीमत"></div><div class="field"><label>विवरण</label><textarea id="svcDesc" maxlength="500" placeholder="Service की जानकारी"></textarea></div><div class="field"><label>Service Photo (optional)</label><input id="svcPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG / PNG / WebP · 100 KB तक compress · अधिकतम 6 फोटो</small><img id="svcPhotoPreview" alt="Service preview" style="display:none;width:180px;aspect-ratio:16/9;object-fit:cover;border-radius:12px"></div><button class="btn" id="addSvc" '+(!isLive(mySalon)?'disabled':'')+'>Add Service</button><p id="svcStatus" class="muted small"></p></div><div class="list" id="ownerServiceList" style="margin-top:12px">Services लोड हो रही हैं…</div>';
+  let photoData="",serviceDocs=[];
+  const photoInput=$("svcPhoto"),preview=$("svcPhotoPreview"),addButton=$("addSvc");
+  photoInput.onchange=async ev=>{const file=ev.target.files&&ev.target.files[0];if(!file)return;try{photoData=await compressSalonPhoto(file);preview.src=photoData;preview.style.display="block";$("svcStatus").textContent="फोटो compress हो गई है।"}catch(err){photoData="";photoInput.value="";preview.style.display="none";alert(err.message)}};
+  const drawServices=docs=>{
+   serviceDocs=docs;
+   const used=docs.filter(x=>x.data().active!==false&&!!x.data().imageUrl).length;
+   $("svcStatus").textContent="Photo इस्तेमाल: "+used+" / 6";
+   $("ownerServiceList").innerHTML=docs.map(x=>{const d=x.data();return '<article class="item">'+(d.imageUrl?'<img src="'+esc(d.imageUrl)+'" alt="'+esc(d.name)+'" loading="lazy" style="width:100%;max-width:220px;aspect-ratio:16/9;object-fit:cover;border-radius:12px">':"")+'<h3>'+esc(d.name)+'</h3><p>'+money(d.price)+' · '+(d.active!==false?'Active':'Hidden')+'</p><p>'+esc(d.description||"")+'</p><div class="actions"><button class="btn alt" data-edit="'+x.id+'">Edit</button><button class="btn alt" data-delete="'+x.id+'">Delete</button></div></article>'}).join("")||'<div class="panel">अभी कोई Service नहीं जोड़ी गई है।</div>';
+   $("ownerServiceList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const x=serviceDocs.find(z=>z.id===b.dataset.edit);if(!x)return;const d=x.data();$("svcName").value=d.name||"";$("svcPrice").value=d.price??"";$("svcDesc").value=d.description||"";photoData=d.imageUrl||"";if(photoData){preview.src=photoData;preview.style.display="block"}else preview.style.display="none";photoInput.value="";addButton.textContent="Save Changes";addButton.dataset.editId=x.id;$("svcStatus").textContent="Edit mode: बदलाव करके Save Changes दबाएँ।";$("svcName").focus()});
+   $("ownerServiceList").querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{const x=serviceDocs.find(z=>z.id===b.dataset.delete);if(!x||!confirm("क्या यह Service और इसकी फोटो हमेशा के लिए हटानी है?"))return;try{await db.collection("salonServices").doc(x.id).delete()}catch(err){alert("Delete नहीं हुआ: "+err.message)}});
+  };
+  const serviceUnsub=ref.onSnapshot(snap=>drawServices(snap.docs),err=>{$("ownerServiceList").textContent="Services लोड नहीं हुईं: "+err.message});
+  if(window._ownerServiceUnsubscribe)window._ownerServiceUnsubscribe();
+  window._ownerServiceUnsubscribe=serviceUnsub;
+  addButton.onclick=async()=>{
+   const name=$("svcName").value.trim(),price=Number($("svcPrice").value),description=$("svcDesc").value.trim(),editId=addButton.dataset.editId||"";
+   if(!name||name.length>100||!Number.isFinite(price)||price<0||price>10000000)return alert("Service का नाम और सही कीमत भरें।");
+   const photoCount=serviceDocs.filter(x=>x.data().active!==false&&!!x.data().imageUrl&&x.id!==editId).length;
+   if(photoData&&photoCount>=6)return alert("एक Salon में अधिकतम 6 Service photos ही रख सकते हैं।");
+   if(photoData.startsWith("data:")&&photoData.length>140000)return alert("फोटो 100 KB तक compress करें।");
+   try{
+    const payload={name,price,description,imageUrl:photoData,active:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(editId){await db.collection("salonServices").doc(editId).update(payload);delete addButton.dataset.editId;addButton.textContent="Add Service"}
+    else await db.collection("salonServices").add({...payload,salonId:mySalon.id,ownerUid:user.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    $("svcName").value="";$("svcPrice").value="";$("svcDesc").value="";photoInput.value="";photoData="";preview.style.display="none";$("svcStatus").textContent="Service save हो गई। Salon Website पर बदलाव Live दिखेगा।";
+   }catch(err){alert("Service save नहीं हुई: "+err.message)}
+  };
   return;
  }
  if(dashTab==="offers"){
