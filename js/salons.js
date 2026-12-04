@@ -1,19 +1,19 @@
 function salonCard(x){const d=x.data(),imageUrl=safeImageUrl(d.imageUrl)?esc(d.imageUrl):"",logoUrl=safeImageUrl(d.logoUrl)?esc(d.logoUrl):"";return '<article class="card" role="button" tabindex="0" aria-label="Open '+esc(d.name)+' salon page" style="cursor:pointer" onclick="openSalon(&quot;'+x.id+'&quot;)" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();openSalon(&quot;'+x.id+'&quot;)}">'+(imageUrl?'<img src="'+imageUrl+'" alt="Salon photo" loading="lazy" decoding="async">':logoUrl?'<img src="'+logoUrl+'" alt="Salon logo" loading="lazy" decoding="async" style="object-fit:contain;background:#fff;padding:12px">':'<div class="art" style="min-height:105px;font-size:45px">💇‍♀️</div>')+(imageUrl&&logoUrl?'<img src="'+logoUrl+'" alt="Salon logo" loading="lazy" decoding="async" style="width:58px;height:58px;object-fit:contain;background:#fff;border-radius:50%;padding:5px;margin-top:-30px;margin-left:12px;position:relative;border:2px solid #fff">':'')+'<h3>'+esc(d.name)+'</h3><p class="muted">'+esc([d.area,d.city,d.state].filter(Boolean).join(", "))+'</p><span class="badge">LIVE</span><p class="muted small" style="margin-top:10px">पूरी जानकारी देखने के लिए क्लिक करें →</p></article>'}
+let salonListUnsubscribe=null;
 async function loadSalons(){
  try{
-  const snap=await db.collection("publicSalons").get();
-  const q=$("search").value.trim().toLowerCase();
-  const matches=x=>!q||["name","area","city","state","address"].some(k=>String(x.data()[k]||"").toLowerCase().includes(q));
-  const docs=snap.docs.filter(x=>isLive(x.data())&&matches(x));
-  docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));
-  const emptyHtml=q
-   ?'<p class="muted" style="grid-column:1/-1">“'+esc(q)+'” से कोई LIVE salon नहीं मिला। नाम, area, city या address जाँचें।</p>'
-   :'<p class="muted" style="grid-column:1/-1">अभी कोई LIVE salon उपलब्ध नहीं है। नए salons Admin की मंज़ूरी के बाद यहाँ दिखाई देंगे।</p>';
-  $("salonList").innerHTML=docs.map(x=>salonCard(x)).join("")||emptyHtml;
- }catch(e){
-  console.error(e);
-  $("salonList").textContent="Salon list लोड नहीं हुई। Firestore Rules या इंटरनेट कनेक्शन जाँचें।";
- }
+  if(salonListUnsubscribe)salonListUnsubscribe();
+  salonListUnsubscribe=db.collection("publicSalons").onSnapshot(snap=>{
+   const q=$("search").value.trim().toLowerCase();
+   const matches=x=>!q||["name","area","city","state","address"].some(k=>String(x.data()[k]||"").toLowerCase().includes(q));
+   const docs=snap.docs.filter(x=>isLive(x.data())&&matches(x));
+   docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));
+   const emptyHtml=q
+    ?'<p class="muted" style="grid-column:1/-1">“'+esc(q)+'” से कोई LIVE salon नहीं मिला। नाम, area, city या address जाँचें।</p>'
+    :'<p class="muted" style="grid-column:1/-1">अभी कोई LIVE salon उपलब्ध नहीं है। नए salons Admin की मंज़ूरी के बाद यहाँ दिखाई देंगे।</p>';
+   $("salonList").innerHTML=docs.map(x=>salonCard(x)).join("")||emptyHtml;
+  },err=>{console.error(err);$("salonList").textContent="Salon list लोड नहीं हुई। Firestore Rules या इंटरनेट कनेक्शन जाँचें।"});
+ }catch(e){console.error(e);$("salonList").textContent="Salon list लोड नहीं हुई। "+e.message}
 }
 let publicSalonUnsubscribe=null,publicServiceUnsubscribe=null,publicOfferUnsubscribe=null;
 window.openSalon=async id=>{
