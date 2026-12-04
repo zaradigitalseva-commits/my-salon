@@ -46,7 +46,7 @@ window.openSalon=async id=>{
  '</div>';
  $("detailBody").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function returnToMarketplace(){$("salonDetail").hidden=true;$("salons").classList.remove("hidden");$("brandName").textContent="MY SALON";$("brandLink").setAttribute("aria-label","MY SALON home");$("mainNav").querySelectorAll("a").forEach(a=>a.remove());$("mainNav").insertAdjacentHTML("afterbegin", '<a href="#salons">Salons</a><a href="#services">Services</a><a href="#register">Register</a>');document.title="MY SALON | Beauty • Style • Care";window.scrollTo({top:0,behavior:"smooth"})}$("backSalons").onclick=returnToMarketplace;$("brandLink").onclick=e=>{e.preventDefault();returnToMarketplace()};
+function returnToMarketplace(){$("salonDetail").hidden=true;$("salons").classList.remove("hidden");$("brandName").textContent="MY SALON";$("brandLink").setAttribute("aria-label","MY SALON home");$("mainNav").querySelectorAll("a").forEach(a=>a.remove());$("mainNav").insertAdjacentHTML("afterbegin", '<a href="#salons">Salons</a><a href="#services">Services</a><a href="#register">Register</a>');document.title="MY SALON | Beauty • Style • Care";window.scrollTo({top:0,behavior:"smooth"})}
 window.bookService=async serviceId=>{
  if(!user)return alert("Appointment के लिए पहले Google Login करें।");
  const service=services.find(x=>x.id===serviceId);
@@ -74,8 +74,13 @@ window.bookService=async serviceId=>{
 };
 let salonSearchTimer=null,lastSalonSearch="";
 function runSalonSearch(){const value=$("search").value.trim();if(value===lastSalonSearch)return;lastSalonSearch=value;loadSalons();}
-$("search").addEventListener("input",()=>{
- clearTimeout(salonSearchTimer);
- salonSearchTimer=setTimeout(runSalonSearch,180);
-});
-$("search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(salonSearchTimer);runSalonSearch()}});
+function initSalonUiEvents(){
+ const backButton=$("backSalons"),brandLink=$("brandLink"),searchInput=$("search");
+ if(backButton)backButton.onclick=returnToMarketplace;
+ if(brandLink)brandLink.onclick=e=>{e.preventDefault();returnToMarketplace()};
+ if(searchInput){
+  searchInput.addEventListener("input",()=>{clearTimeout(salonSearchTimer);salonSearchTimer=setTimeout(runSalonSearch,180)});
+  searchInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(salonSearchTimer);runSalonSearch()}});
+ }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initSalonUiEvents,{once:true});else initSalonUiEvents();
