@@ -85,8 +85,10 @@ window.adminApprove=async id=>{
   if(durationInput===null)return;
   const durationDays=Number(durationInput.trim());
   if(!Number.isInteger(durationDays)||durationDays<1||durationDays>3650)return alert("1 से 3650 दिनों के बीच सही अवधि लिखें।");
-  const now=new Date(),old=d.expiresAt&&typeof d.expiresAt.toDate==="function"?d.expiresAt.toDate():null;
-  const start=renewal&&old&&old>now?old:now;
+  const now=new Date();
+  const oldExpiry=d.expiresAt&&typeof d.expiresAt.toDate==="function"?d.expiresAt.toDate():d.expiresAt instanceof Date?d.expiresAt:(typeof d.expiresAt==="string"||typeof d.expiresAt==="number")?new Date(d.expiresAt):null;
+  // Early renewal: add the new period after the existing expiry, so unused days are preserved.
+  const start=oldExpiry&&Number.isFinite(oldExpiry.getTime())&&oldExpiry>now?new Date(oldExpiry):new Date(now);
   start.setDate(start.getDate()+durationDays);
   const expiresAt=firebase.firestore.Timestamp.fromDate(start),batch=db.batch();
   const updated={...d,status:"LIVE",paymentStatus:"VERIFIED",activatedAt:firebase.firestore.Timestamp.fromDate(now),expiresAt};
