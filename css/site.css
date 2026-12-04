@@ -286,3 +286,13 @@ body.route-admin #dashboard{min-height:0!important;margin:28px auto 36px!importa
 #scrollToTopButton:focus-visible{outline:3px solid #87ceeb;outline-offset:4px}
 @media(max-width:600px){#scrollToTopButton{right:14px;bottom:16px;width:44px;height:44px;font-size:24px}}
 @media(prefers-reduced-motion:reduce){#scrollToTopButton{transition:none}}
+
+
+/* Menu list labels: keep them clearly white on the dark menu */
+.legacy-nav #mainNav > a,
+.legacy-nav #mainNav > a:visited,
+.legacy-nav #mainNav > a:hover,
+.legacy-nav #mainNav > a:focus,
+.legacy-nav #mainNav > a * {
+  color: #fff !important;
+}
